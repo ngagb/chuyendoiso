@@ -1,0 +1,2740 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ANYZ - Chuyển đổi số cho học tập & hướng nghiệp</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@48,400,0,0">
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+
+ <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Vietnamese:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Styles from Code 1 */
+        .gradient-bg {
+            background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%);
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        .progress-bar {
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden; /* Ensure fill stays within bounds */
+        }
+        .progress-fill {
+            height: 100%;
+            border-radius: 4px;
+            background-color: #4F46E5; /* Default blue for Holland */
+            transition: width 0.3s ease;
+        }
+        /* Progress bar colors for specific tests */
+        #high-school-test-screen .progress-fill { background-color: #16A34A; /* Green */ }
+        #middle-school-test-screen .progress-fill { background-color: #9333EA; /* Purple */ }
+
+        .option-button {
+            transition: all 0.2s ease;
+        }
+        .option-button:hover {
+            background-color: #F3F4F6; /* Light gray hover */
+        }
+        .option-button.selected {
+            background-color: #4F46E5; /* Blue selected */
+            color: white;
+            border-color: #4F46E5;
+        }
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+        @keyframes floating {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0px); }
+        }
+        /* Added/Merged Styles from Code 2 */
+        .holland-option {
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+        .holland-option.selected {
+            background-color: #D1FAE5; /* Light green selected */
+            border-color: #10B981; /* Green border */
+        }
+        /* Holland Type Colors */
+        .type-R { background-color: #FEE2E2; color: #B91C1C; border-left-color: #EF4444; } /* Red */
+        .type-I { background-color: #DBEAFE; color: #1D4ED8; border-left-color: #3B82F6; } /* Blue */
+        .type-A { background-color: #FEF3C7; color: #B45309; border-left-color: #F59E0B; } /* Yellow */
+        .type-S { background-color: #D1FAE5; color: #047857; border-left-color: #10B981; } /* Green */
+        .type-E { background-color: #EEDCFF; color: #55169C; border-left-color: #9333EA; } /* Purple */
+        .type-C { background-color: #FFEBD6; color: #C2410C; border-left-color: #F97316; } /* Orange */
+
+        .qr-code-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+          -webkit-appearance: none;
+          margin: 0;
+        }
+        input[type=number] {
+          -moz-appearance: textfield; /* Firefox */
+          appearance: textfield;
+        }
+
+        /* Ensure charts are responsive */
+        canvas {
+            max-width: auto !important;
+            height: auto !important;
+            display: block;
+            margin: 0 auto;
+        }
+
+        /* Styling for result cards */
+        .result-card {
+            border-left-width: 4px;
+            padding: 1rem; /* p-4 */
+            margin-bottom: 1rem; /* mb-4 */
+            border-radius: 0.5rem; /* rounded-lg */
+            background-color: #ffffff; /* bg-white */
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06); /* shadow-sm */
+        }
+
+        .html2pdf__page-break {
+            page-break-before: always;
+        }
+
+        #holland-test-container {
+            padding-bottom: 4rem;
+        }
+        #high-school-test-container {
+            padding-bottom: 4rem;
+        }
+        #middle-school-test-container {
+            padding-bottom: 4rem;
+        }
+
+        /* Add this to your <style> section */
+        .nav-underline {
+          position: relative;
+          overflow: hidden;
+        }
+        .nav-underline::after {
+          content: '';
+          position: absolute;
+          left: 50%;
+          bottom: 0;
+          width: 0;
+          height: 3px;
+          background: linear-gradient(90deg, #3b82f6, #6366f1); /* blue to indigo */
+          transition: all 0.3s cubic-bezier(.4,0,.2,1);
+          border-radius: 2px;
+          transform: translateX(-50%);
+        }
+        .nav-underline:hover::after,
+        .nav-underline.active::after {
+          width: 80%;
+        }
+        /* Logo hover color animation */
+        .logo-hover {
+          cursor: pointer;
+          transition: color 0.3s cubic-bezier(.4,0,.2,1);
+        }
+        .logo-hover:hover h1,
+        .logo-hover:hover i {
+          color: #a5b4fc !important; /* Tailwind indigo-200 */
+        }
+        
+        /* Animations */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .animate-fade-in-down {
+            animation: fadeInDown 0.8s ease-out;
+        }
+        
+        .animate-fade-in-up {
+            animation: fadeInUp 0.8s ease-out;
+        }
+        
+        .animate-fade-in {
+            animation: fadeIn 0.8s ease-out;
+        }
+        
+        .delay-100 {
+            animation-delay: 0.1s;
+            opacity: 0;
+            animation-fill-mode: forwards;
+        }
+        
+        .delay-150 {
+            animation-delay: 0.15s;
+            opacity: 0;
+            animation-fill-mode: forwards;
+        }
+        
+        .delay-200 {
+            animation-delay: 0.2s;
+            opacity: 0;
+            animation-fill-mode: forwards;
+        }
+        
+        .delay-300 {
+            animation-delay: 0.3s;
+            opacity: 0;
+            animation-fill-mode: forwards;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans">
+    <header class="gradient-bg text-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4 sm:py-6">
+            <div class="flex justify-between items-center">
+                <div class="flex flex-col logo-hover cursor-pointer" onclick="scrollToTopAndMainPage()">
+                    <div class="flex items-center space-x-3">
+                        <i class="fas fa-lightbulb text-2xl sm:text-3xl"></i>
+                        <h1 class="text-xl sm:text-2xl font-bold">ANYZ</h1>
+                    </div>
+                    <p class="text-xs sm:text-sm text-blue-200 ml-9 -mt-1">Chuyển đổi số cho học tập & hướng nghiệp</p>
+                </div>
+                <nav class="hidden md:flex space-x-6">
+                    <a href="#hero" class="nav-underline font-medium px-2 py-1 transition-colors duration-300 hover:text-blue-200">Trang chủ</a>
+                    <a href="#courses" class="nav-underline font-medium px-2 py-1 transition-colors duration-300 hover:text-blue-200">Khóa học</a>
+                    <a href="#digital-transformation" class="nav-underline font-medium px-2 py-1 transition-colors duration-300 hover:text-blue-200">Chuyển đổi số</a>
+                    <a href="#smart-learning" class="nav-underline font-medium px-2 py-1 transition-colors duration-300 hover:text-blue-200">Học tập thông minh</a>
+                    <a href="#career-guidance" class="nav-underline font-medium px-2 py-1 transition-colors duration-300 hover:text-blue-200">Hướng nghiệp</a>
+                    <a href="#about" class="nav-underline font-medium px-2 py-1 transition-colors duration-300 hover:text-blue-200">Về chúng tôi</a>
+                    <a href="#footer" class="nav-underline font-medium px-2 py-1 transition-colors duration-300 hover:text-blue-200">Liên hệ</a>
+                </nav>
+                <button id="mobile-menu-button" class="md:hidden text-xl p-2">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+        <div id="mobile-menu" class="md:hidden hidden bg-blue-700">
+            <a href="#hero" class="block py-2 px-4 text-white hover:bg-blue-600">Trang chủ</a>
+            <a href="#courses" class="block py-2 px-4 text-white hover:bg-blue-600">Khóa học</a>
+            <a href="#digital-transformation" class="block py-2 px-4 text-white hover:bg-blue-600">Chuyển đổi số</a>
+            <a href="#smart-learning" class="block py-2 px-4 text-white hover:bg-blue-600">Học tập thông minh</a>
+            <a href="#career-guidance" class="block py-2 px-4 text-white hover:bg-blue-600">Hướng nghiệp</a>
+            <a href="#about" class="block py-2 px-4 text-white hover:bg-blue-600">Về chúng tôi</a>
+            <a href="#footer" class="block py-2 px-4 text-white hover:bg-blue-600">Liên hệ</a>
+        </div>
+    </header>
+
+    <section id="hero" class="gradient-bg text-white pt-20 pb-24">
+        <div class="container mx-auto px-4">
+            <div class="max-w-4xl mx-auto text-center mb-12">
+                <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight mb-6 animate-fade-in-down">
+                    Hệ sinh thái chuyển đổi số hỗ trợ học tập & hướng nghiệp
+                </h1>
+                <p class="text-lg md:text-xl mb-4 text-blue-100 animate-fade-in-up delay-100">
+                    Nơi giáo viên, học sinh và nhà trường sử dụng công cụ số
+                </p>
+                <p class="text-lg md:text-xl mb-8 text-blue-100 animate-fade-in-up delay-150">
+                    để học tập hiệu quả hơn, khám phá bản thân và định hướng nghề nghiệp tương lai.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center animate-fade-in-up delay-200">
+                    <button onclick="document.getElementById('courses').scrollIntoView({ behavior: 'smooth' })" class="bg-white text-blue-600 font-bold py-4 px-8 rounded-full hover:bg-blue-50 transition duration-300 shadow-lg transform hover:scale-105">
+                        <i class="fas fa-book-open mr-2"></i> Bắt đầu học
+                    </button>
+                    <button onclick="document.getElementById('tests').scrollIntoView({ behavior: 'smooth' })" class="bg-blue-500 text-white font-bold py-4 px-8 rounded-full hover:bg-blue-400 transition duration-300 shadow-lg transform hover:scale-105 border-2 border-white">
+                        <i class="fas fa-clipboard-check mr-2"></i> Làm trắc nghiệm hướng nghiệp
+                    </button>
+                </div>
+            </div>
+            <div class="flex justify-center animate-fade-in delay-300">
+                <img src="https://media.licdn.com/dms/image/v2/D4D12AQHhrhG7Ccg7Sw/article-cover_image-shrink_720_1280/article-cover_image-shrink_720_1280/0/1706958728094?e=2147483647&v=beta&t=ydW0M8khVfXYRRG7LgRQru6VPUeoe915aM0j1DvFXW8" alt="ANYZ Platform" class="w-full max-w-2xl rounded-xl shadow-2xl floating">
+            </div>
+        </div>
+    </section>
+
+    <!-- 3 Trụ cột -->
+    <section id="three-pillars" class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">3 Trụ cột của ANYZ</h2>
+                <div class="w-24 h-1 bg-blue-600 mx-auto"></div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Trụ cột 1: Chuyển đổi số -->
+                <div class="bg-gradient-to-br from-blue-50 to-blue-100 p-8 rounded-xl shadow-lg card-hover transition duration-300 border-t-4 border-blue-600">
+                    <div class="bg-blue-600 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-laptop-code text-white text-3xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-3 text-center">Chuyển đổi số trong dạy & học</h3>
+                    <p class="text-gray-700 mb-6 text-center">
+                        Công cụ số, phòng học ảo, nền tảng LMS giúp giáo viên – học sinh dạy học linh hoạt, cá nhân hóa.
+                    </p>
+                    <div class="text-center">
+                        <button onclick="document.getElementById('digital-transformation').scrollIntoView({ behavior: 'smooth' })" class="bg-blue-600 text-white py-3 px-6 rounded-lg hover:bg-blue-700 transition duration-300 transform hover:scale-105">
+                            <i class="fas fa-arrow-right mr-2"></i> Xem công cụ số
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Trụ cột 2: Học tập thông minh -->
+                <div class="bg-gradient-to-br from-green-50 to-green-100 p-8 rounded-xl shadow-lg card-hover transition duration-300 border-t-4 border-green-600">
+                    <div class="bg-green-600 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-brain text-white text-3xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-3 text-center">Học tập thông minh</h3>
+                    <p class="text-gray-700 mb-6 text-center">
+                        Khóa học STEM, kỹ năng học tập, tiếng Anh học thuật giúp học sinh nâng cao năng lực.
+                    </p>
+                    <div class="text-center">
+                        <button onclick="document.getElementById('courses').scrollIntoView({ behavior: 'smooth' })" class="bg-green-600 text-white py-3 px-6 rounded-lg hover:bg-green-700 transition duration-300 transform hover:scale-105">
+                            <i class="fas fa-arrow-right mr-2"></i> Khóa học nổi bật
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Trụ cột 3: Hướng nghiệp -->
+                <div class="bg-gradient-to-br from-purple-50 to-purple-100 p-8 rounded-xl shadow-lg card-hover transition duration-300 border-t-4 border-purple-600">
+                    <div class="bg-purple-600 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-compass text-white text-3xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-3 text-center">Hướng nghiệp cá nhân hóa</h3>
+                    <p class="text-gray-700 mb-6 text-center">
+                        Trắc nghiệm, cẩm nang, lộ trình nghề nghiệp dựa trên mô hình RIASEC, dữ liệu thực tiễn.
+                    </p>
+                    <div class="text-center">
+                        <button onclick="document.getElementById('tests').scrollIntoView({ behavior: 'smooth' })" class="bg-purple-600 text-white py-3 px-6 rounded-lg hover:bg-purple-700 transition duration-300 transform hover:scale-105">
+                            <i class="fas fa-arrow-right mr-2"></i> Bắt đầu hướng nghiệp
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Bạn là ai? -->
+    <section id="who-are-you" class="py-16 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">Bạn là ai?</h2>
+                <div class="w-24 h-1 bg-blue-600 mx-auto mb-4"></div>
+                <p class="text-lg text-gray-600">Khám phá những gì ANYZ có thể làm cho bạn</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Học sinh -->
+                <div class="bg-white p-8 rounded-xl shadow-lg card-hover transition duration-300">
+                    <div class="text-center mb-6">
+                        <div class="bg-blue-100 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-user-graduate text-blue-600 text-4xl"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-800">Tôi là học sinh</h3>
+                    </div>
+                    <ul class="space-y-3 mb-6">
+                        <li class="flex items-start">
+                            <i class="fas fa-check-circle text-green-500 mt-1 mr-3"></i>
+                            <span class="text-gray-700">Làm trắc nghiệm hướng nghiệp</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check-circle text-green-500 mt-1 mr-3"></i>
+                            <span class="text-gray-700">Xem gợi ý ngành nghề</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check-circle text-green-500 mt-1 mr-3"></i>
+                            <span class="text-gray-700">Tham gia khóa học STEM</span>
+                        </li>
+                    </ul>
+                    <button onclick="document.getElementById('tests').scrollIntoView({ behavior: 'smooth' })" class="w-full bg-blue-600 text-white py-3 px-6 rounded-lg hover:bg-blue-700 transition duration-300 transform hover:scale-105">
+                        Bắt đầu hành trình của bạn
+                    </button>
+                </div>
+
+                <!-- Giáo viên -->
+                <div class="bg-white p-8 rounded-xl shadow-lg card-hover transition duration-300">
+                    <div class="text-center mb-6">
+                        <div class="bg-green-100 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-chalkboard-teacher text-green-600 text-4xl"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-800">Tôi là giáo viên/cố vấn</h3>
+                    </div>
+                    <ul class="space-y-3 mb-6">
+                        <li class="flex items-start">
+                            <i class="fas fa-check-circle text-green-500 mt-1 mr-3"></i>
+                            <span class="text-gray-700">Tài liệu, cẩm nang hướng nghiệp</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check-circle text-green-500 mt-1 mr-3"></i>
+                            <span class="text-gray-700">Công cụ đánh giá, phiếu khảo sát</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check-circle text-green-500 mt-1 mr-3"></i>
+                            <span class="text-gray-700">Khóa học bồi dưỡng chuyển đổi số</span>
+                        </li>
+                    </ul>
+                    <button onclick="document.getElementById('digital-transformation').scrollIntoView({ behavior: 'smooth' })" class="w-full bg-green-600 text-white py-3 px-6 rounded-lg hover:bg-green-700 transition duration-300 transform hover:scale-105">
+                        Dành cho giáo viên
+                    </button>
+                </div>
+
+                <!-- Quản lý -->
+                <div class="bg-white p-8 rounded-xl shadow-lg card-hover transition duration-300">
+                    <div class="text-center mb-6">
+                        <div class="bg-purple-100 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-building text-purple-600 text-4xl"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-800">Tôi là quản lý nhà trường</h3>
+                    </div>
+                    <ul class="space-y-3 mb-6">
+                        <li class="flex items-start">
+                            <i class="fas fa-check-circle text-green-500 mt-1 mr-3"></i>
+                            <span class="text-gray-700">Mô hình triển khai chuyển đổi số</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check-circle text-green-500 mt-1 mr-3"></i>
+                            <span class="text-gray-700">Giải pháp LMS/Phòng học ảo</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check-circle text-green-500 mt-1 mr-3"></i>
+                            <span class="text-gray-700">Bộ chỉ số theo dõi & báo cáo</span>
+                        </li>
+                    </ul>
+                    <button onclick="document.getElementById('digital-transformation').scrollIntoView({ behavior: 'smooth' })" class="w-full bg-purple-600 text-white py-3 px-6 rounded-lg hover:bg-purple-700 transition duration-300 transform hover:scale-105">
+                        Giải pháp cho nhà trường
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Khóa học nổi bật -->
+    <section id="courses" class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">Khóa học nổi bật</h2>
+                <div class="w-24 h-1 bg-blue-600 mx-auto mb-4"></div>
+                <p class="text-lg text-gray-600">Các khóa học được thiết kế để phát triển kỹ năng học tập và nghề nghiệp</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Khóa học 1 -->
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover transition duration-300">
+                    <div class="bg-gradient-to-r from-blue-500 to-blue-600 h-40 flex items-center justify-center">
+                        <i class="fas fa-robot text-white text-6xl"></i>
+                    </div>
+                    <div class="p-6">
+                        <span class="bg-blue-100 text-blue-800 text-xs font-semibold px-3 py-1 rounded-full">STEM THCS</span>
+                        <h3 class="text-xl font-bold text-gray-800 mt-3 mb-2">STEM Tiểu học</h3>
+                        <p class="text-gray-600 mb-4">Khóa học STEM cho học sinh tiểu học, phát triển tư duy logic và sáng tạo qua các dự án thực hành.</p>
+                        <button class="text-blue-600 font-semibold hover:text-blue-700">Xem chi tiết →</button>
+                    </div>
+                </div>
+
+                <!-- Khóa học 2 -->
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover transition duration-300">
+                    <div class="bg-gradient-to-r from-green-500 to-green-600 h-40 flex items-center justify-center">
+                        <i class="fas fa-language text-white text-6xl"></i>
+                    </div>
+                    <div class="p-6">
+                        <span class="bg-green-100 text-green-800 text-xs font-semibold px-3 py-1 rounded-full">English for STEM</span>
+                        <h3 class="text-xl font-bold text-gray-800 mt-3 mb-2">Tiếng Anh học thuật</h3>
+                        <p class="text-gray-600 mb-4">Nâng cao kỹ năng tiếng Anh chuyên ngành, chuẩn bị cho môi trường học tập quốc tế.</p>
+                        <button class="text-green-600 font-semibold hover:text-green-700">Xem chi tiết →</button>
+                    </div>
+                </div>
+
+                <!-- Khóa học 3 -->
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover transition duration-300">
+                    <div class="bg-gradient-to-r from-purple-500 to-purple-600 h-40 flex items-center justify-center">
+                        <i class="fas fa-flask text-white text-6xl"></i>
+                    </div>
+                    <div class="p-6">
+                        <span class="bg-purple-100 text-purple-800 text-xs font-semibold px-3 py-1 rounded-full">STEM THPT</span>
+                        <h3 class="text-xl font-bold text-gray-800 mt-3 mb-2">Bilingual STEM</h3>
+                        <p class="text-gray-600 mb-4">Chương trình STEM song ngữ cho học sinh THPT, chuẩn bị cho kỳ thi đại học và du học.</p>
+                        <button class="text-purple-600 font-semibold hover:text-purple-700">Xem chi tiết →</button>
+                    </div>
+                </div>
+
+                <!-- Khóa học 4 -->
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover transition duration-300">
+                    <div class="bg-gradient-to-r from-orange-500 to-orange-600 h-40 flex items-center justify-center">
+                        <i class="fas fa-compass text-white text-6xl"></i>
+                    </div>
+                    <div class="p-6">
+                        <span class="bg-orange-100 text-orange-800 text-xs font-semibold px-3 py-1 rounded-full">Hướng nghiệp</span>
+                        <h3 class="text-xl font-bold text-gray-800 mt-3 mb-2">Cẩm nang hướng nghiệp</h3>
+                        <p class="text-gray-600 mb-4">Tài liệu hướng dẫn chi tiết về các ngành nghề, xu hướng thị trường lao động và định hướng tương lai.</p>
+                        <button class="text-orange-600 font-semibold hover:text-orange-700">Xem chi tiết →</button>
+                    </div>
+                </div>
+
+                <!-- Khóa học 5 -->
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover transition duration-300">
+                    <div class="bg-gradient-to-r from-red-500 to-red-600 h-40 flex items-center justify-center">
+                        <i class="fas fa-vr-cardboard text-white text-6xl"></i>
+                    </div>
+                    <div class="p-6">
+                        <span class="bg-red-100 text-red-800 text-xs font-semibold px-3 py-1 rounded-full">Phòng học ảo</span>
+                        <h3 class="text-xl font-bold text-gray-800 mt-3 mb-2">Phòng học ảo 3D</h3>
+                        <p class="text-gray-600 mb-4">Trải nghiệm học tập tương tác với công nghệ VR/AR, mô phỏng thực tế ảo sống động.</p>
+                        <button class="text-red-600 font-semibold hover:text-red-700">Xem chi tiết →</button>
+                    </div>
+                </div>
+
+                <!-- Khóa học 6 -->
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover transition duration-300">
+                    <div class="bg-gradient-to-r from-indigo-500 to-indigo-600 h-40 flex items-center justify-center">
+                        <i class="fas fa-graduation-cap text-white text-6xl"></i>
+                    </div>
+                    <div class="p-6">
+                        <span class="bg-indigo-100 text-indigo-800 text-xs font-semibold px-3 py-1 rounded-full">Kỹ năng học tập</span>
+                        <h3 class="text-xl font-bold text-gray-800 mt-3 mb-2">Phương pháp học thông minh</h3>
+                        <p class="text-gray-600 mb-4">Rèn luyện kỹ năng tự học, quản lý thời gian và phương pháp học hiệu quả.</p>
+                        <button class="text-indigo-600 font-semibold hover:text-indigo-700">Xem chi tiết →</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-10">
+                <button class="bg-blue-600 text-white font-bold py-3 px-8 rounded-full hover:bg-blue-700 transition duration-300 shadow-lg transform hover:scale-105">
+                    Xem tất cả khóa học <i class="fas fa-arrow-right ml-2"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Công cụ nhanh -->
+    <section id="quick-tools" class="py-16 bg-gradient-to-br from-blue-50 to-indigo-50">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">Công cụ nhanh</h2>
+                <div class="w-24 h-1 bg-blue-600 mx-auto mb-4"></div>
+                <p class="text-lg text-gray-600">Truy cập nhanh các công cụ hỗ trợ học tập và hướng nghiệp</p>
+            </div>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Công cụ 1 -->
+                <div onclick="document.getElementById('tests').scrollIntoView({ behavior: 'smooth' })" class="bg-white p-8 rounded-xl shadow-lg text-center card-hover transition duration-300 cursor-pointer border-2 border-transparent hover:border-blue-500">
+                    <div class="bg-blue-100 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-compass text-blue-600 text-4xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-2">Trắc nghiệm RIASEC</h3>
+                    <p class="text-gray-600 text-sm">Khám phá tính cách và ngành nghề phù hợp</p>
+                </div>
+
+                <!-- Công cụ 2 -->
+                <div class="bg-white p-8 rounded-xl shadow-lg text-center card-hover transition duration-300 cursor-pointer border-2 border-transparent hover:border-green-500">
+                    <div class="bg-green-100 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-book text-green-600 text-4xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-2">Cẩm nang hướng nghiệp</h3>
+                    <p class="text-gray-600 text-sm">Tài liệu chi tiết về ngành nghề</p>
+                </div>
+
+                <!-- Công cụ 3 -->
+                <div class="bg-white p-8 rounded-xl shadow-lg text-center card-hover transition duration-300 cursor-pointer border-2 border-transparent hover:border-purple-500">
+                    <div class="bg-purple-100 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-laptop text-purple-600 text-4xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-2">Phòng học ảo</h3>
+                    <p class="text-gray-600 text-sm">Trải nghiệm học tập tương tác</p>
+                </div>
+
+                <!-- Công cụ 4 -->
+                <div class="bg-white p-8 rounded-xl shadow-lg text-center card-hover transition duration-300 cursor-pointer border-2 border-transparent hover:border-orange-500">
+                    <div class="bg-orange-100 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-robot text-orange-600 text-4xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-2">Trợ lý ảo Chat AI</h3>
+                    <p class="text-gray-600 text-sm">Hỗ trợ tức thì mọi lúc mọi nơi</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Phần Chuyển đổi số -->
+    <section id="digital-transformation" class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">Chuyển đổi số trong Giáo dục</h2>
+                <div class="w-24 h-1 bg-blue-600 mx-auto mb-4"></div>
+                <p class="text-lg text-gray-600 max-w-3xl mx-auto">Ứng dụng công nghệ số để nâng cao chất lượng dạy và học</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                <div class="bg-gradient-to-br from-blue-50 to-blue-100 p-8 rounded-xl shadow-lg">
+                    <i class="fas fa-chalkboard-teacher text-blue-600 text-5xl mb-4"></i>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-3">Công cụ STEM</h3>
+                    <p class="text-gray-700 mb-4">Bộ công cụ giảng dạy STEM hiện đại, tích hợp công nghệ AR/VR, mô phỏng thí nghiệm khoa học.</p>
+                    <ul class="space-y-2 text-gray-700">
+                        <li class="flex items-start">
+                            <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                            <span>Thí nghiệm ảo tương tác</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                            <span>Mô phỏng 3D chân thực</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                            <span>Bài tập tự động chấm điểm</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="bg-gradient-to-br from-green-50 to-green-100 p-8 rounded-xl shadow-lg">
+                    <i class="fas fa-laptop-house text-green-600 text-5xl mb-4"></i>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-3">Phòng học ảo</h3>
+                    <p class="text-gray-700 mb-4">Không gian học tập trực tuyến tương tác, hỗ trợ học từ xa hiệu quả như học trực tiếp.</p>
+                    <ul class="space-y-2 text-gray-700">
+                        <li class="flex items-start">
+                            <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                            <span>Video conferencing chất lượng cao</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                            <span>Bảng trắng tương tác</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                            <span>Quản lý lớp học thông minh</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="bg-gradient-to-br from-purple-50 to-purple-100 p-8 rounded-xl shadow-lg">
+                    <i class="fas fa-robot text-purple-600 text-5xl mb-4"></i>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-3">Công cụ AI</h3>
+                    <p class="text-gray-700 mb-4">Trợ lý ảo thông minh, hỗ trợ cá nhân hóa học tập cho từng học sinh.</p>
+                    <ul class="space-y-2 text-gray-700">
+                        <li class="flex items-start">
+                            <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                            <span>Chatbot tư vấn 24/7</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                            <span>Phân tích năng lực học tập</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                            <span>Đề xuất lộ trình học tập</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="bg-gradient-to-br from-orange-50 to-orange-100 p-8 rounded-xl shadow-lg">
+                    <i class="fas fa-chart-bar text-orange-600 text-5xl mb-4"></i>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-3">Nền tảng LMS</h3>
+                    <p class="text-gray-700 mb-4">Hệ thống quản lý học tập toàn diện, theo dõi tiến độ và đánh giá kết quả.</p>
+                    <ul class="space-y-2 text-gray-700">
+                        <li class="flex items-start">
+                            <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                            <span>Quản lý nội dung học tập</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                            <span>Báo cáo tiến độ chi tiết</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                            <span>Tích hợp đánh giá trực tuyến</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Phần Học tập thông minh -->
+    <section id="smart-learning" class="py-16 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">Học tập thông minh</h2>
+                <div class="w-24 h-1 bg-green-600 mx-auto mb-4"></div>
+                <p class="text-lg text-gray-600 max-w-3xl mx-auto">Phát triển năng lực toàn diện cho học sinh</p>
+            </div>
+            
+            <div class="bg-white rounded-xl shadow-xl overflow-hidden">
+                <div class="grid grid-cols-1 md:grid-cols-2">
+                    <div class="p-8 md:p-12">
+                        <h3 class="text-2xl md:text-3xl font-bold text-gray-800 mb-6">Chương trình STEM toàn diện</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-start">
+                                <div class="bg-green-100 rounded-full p-2 mr-4">
+                                    <i class="fas fa-microscope text-green-600 text-xl"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-gray-800 mb-1">STEM Tiểu học</h4>
+                                    <p class="text-gray-600">Khơi gợi niềm đam mê khoa học từ nhỏ</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <div class="bg-green-100 rounded-full p-2 mr-4">
+                                    <i class="fas fa-atom text-green-600 text-xl"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-gray-800 mb-1">STEM THCS</h4>
+                                    <p class="text-gray-600">Phát triển tư duy logic và giải quyết vấn đề</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <div class="bg-green-100 rounded-full p-2 mr-4">
+                                    <i class="fas fa-rocket text-green-600 text-xl"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-gray-800 mb-1">STEM THPT</h4>
+                                    <p class="text-gray-600">Chuẩn bị cho kỳ thi và nghiên cứu đại học</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start">
+                                <div class="bg-green-100 rounded-full p-2 mr-4">
+                                    <i class="fas fa-globe text-green-600 text-xl"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-gray-800 mb-1">English for STEM</h4>
+                                    <p class="text-gray-600">Tiếng Anh học thuật cho nghiên cứu quốc tế</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-gradient-to-br from-green-400 to-green-600 p-8 md:p-12 flex items-center justify-center">
+                        <div class="text-white text-center">
+                            <i class="fas fa-brain text-8xl mb-6 opacity-80"></i>
+                            <h3 class="text-3xl font-bold mb-4">Học tập cá nhân hóa</h3>
+                            <p class="text-lg opacity-90">Lộ trình học tập được thiết kế riêng cho từng học sinh dựa trên năng lực và mục tiêu</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Phần Hướng nghiệp (Trắc nghiệm) -->
+    <section id="tests" class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">Hệ Thống Trắc Nghiệm Hướng Nghiệp</h2>
+                <div class="w-24 h-1 bg-purple-600 mx-auto mb-6"></div>
+                <p class="text-lg md:text-xl text-gray-600 max-w-3xl mx-auto">Chọn bài trắc nghiệm phù hợp để khám phá tiềm năng và định hướng nghề nghiệp của bạn</p>
+            </div>
+
+            <div class="mb-12">
+                <div class="flex flex-wrap justify-center border-b border-gray-200">
+                    <button onclick="switchTab('holland')" class="tab-btn px-4 py-3 md:px-6 font-medium text-gray-500 hover:text-blue-600 border-b-2 border-transparent hover:border-blue-400 transition active" id="holland-tab">
+                        <i class="fas fa-brain mr-2"></i> Trắc nghiệm Holland
+                    </button>
+                    <button onclick="switchTab('high-school')" class="tab-btn px-4 py-3 md:px-6 font-medium text-gray-500 hover:text-blue-600 border-b-2 border-transparent hover:border-green-400 transition" id="high-school-tab">
+                        <i class="fas fa-graduation-cap mr-2"></i> Trắc nghiệm THPT
+                    </button>
+                    <button onclick="switchTab('middle-school')" class="tab-btn px-4 py-3 md:px-6 font-medium text-gray-500 hover:text-blue-600 border-b-2 border-transparent hover:border-purple-400 transition" id="middle-school-tab">
+                        <i class="fas fa-school mr-2"></i> Trắc nghiệm THCS
+                    </button>
+                </div>
+            </div>
+
+            <div class="tab-content active" id="holland-content">
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden p-6 md:p-8 max-w-4xl mx-auto card-hover transition duration-300">
+                    <div class="flex flex-col md:flex-row gap-8">
+                        <div class="md:w-1/3 flex flex-col items-center md:items-start">
+                             <div class="bg-blue-100 rounded-lg p-6 w-full h-full flex flex-col justify-center items-center text-center md:text-left">
+                                <i class="fas fa-brain text-blue-600 text-5xl mb-4"></i>
+                                <h3 class="text-2xl font-bold text-gray-800 mb-2 text-center">Trắc nghiệm Holland</h3>
+                                <p class="text-gray-600 mb-6">Khám phá tính cách và sở thích nghề nghiệp của bạn.</p>
+                                <button onclick="startTest('holland')" class="w-full bg-blue-600 text-white py-3 px-6 rounded-lg hover:bg-blue-700 transition duration-300 transform hover:scale-105">
+                                    Bắt đầu làm bài <i class="fas fa-arrow-right ml-2"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="md:w-2/3">
+                            <h4 class="text-xl font-semibold text-gray-800 mb-4">Giới thiệu về trắc nghiệm Holland (RIASEC)</h4>
+                            <p class="text-gray-600 mb-4">
+                                Công cụ đánh giá tính cách và sở thích nghề nghiệp phổ biến, giúp xác định 6 nhóm tính cách chính:
+                            </p>
+                            <ul class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6 text-gray-700">
+                                <li class="flex items-start p-2 rounded bg-red-50 border border-red-100">
+                                    <span class="bg-red-100 text-red-800 rounded-full w-6 h-6 flex items-center justify-center font-bold mr-2 flex-shrink-0">R</span>
+                                    <span><strong class="font-semibold">Thực tế (Realistic):</strong> <br> Thích làm việc thực hành, máy móc, công cụ.</span>
+                                </li>
+                                <li class="flex items-start p-2 rounded bg-blue-50 border border-blue-100">
+                                    <span class="bg-blue-100 text-blue-800 rounded-full w-6 h-6 flex items-center justify-center font-bold mr-2 flex-shrink-0">I</span>
+                                    <span><strong class="font-semibold">Nghiên cứu (Investigative):</strong> <br> Thích quan sát, học hỏi, phân tích, giải quyết vấn đề.</span>
+                                </li>
+                                <li class="flex items-start p-2 rounded bg-yellow-50 border border-yellow-100">
+                                    <span class="bg-yellow-100 text-yellow-800 rounded-full w-6 h-6 flex items-center justify-center font-bold mr-2 flex-shrink-0">A</span>
+                                    <span><strong class="font-semibold">Nghệ thuật (Artistic):</strong> <br> Thích sáng tạo, làm việc trong môi trường phi cấu trúc.</span>
+                                </li>
+                                <li class="flex items-start p-2 rounded bg-green-50 border border-green-100">
+                                    <span class="bg-green-100 text-green-800 rounded-full w-6 h-6 flex items-center justify-center font-bold mr-2 flex-shrink-0">S</span>
+                                    <span><strong class="font-semibold">Xã hội (Social):</strong> <br> Thích làm việc, giao tiếp, giúp đỡ người khác.</span>
+                                </li>
+                                <li class="flex items-start p-2 rounded bg-purple-50 border border-purple-100">
+                                    <span class="bg-purple-100 text-purple-800 rounded-full w-6 h-6 flex items-center justify-center font-bold mr-2 flex-shrink-0">E</span>
+                                    <span><strong class="font-semibold">Quản lý (Enterprising):</strong> <br> Thích làm việc, ảnh hưởng, thuyết phục người khác, lãnh đạo.</span>
+                                </li>
+                                <li class="flex items-start p-2 rounded bg-orange-50 border border-orange-100">
+                                    <span class="bg-orange-100 text-orange-800 rounded-full w-6 h-6 flex items-center justify-center font-bold mr-2 flex-shrink-0">C</span>
+                                    <span><strong class="font-semibold">Nghiệp vụ (Conventional):</strong> <br> Thích làm việc với dữ liệu, theo quy trình, có tổ chức.</span>
+                                </li>
+                            </ul>
+                            <p class="text-gray-600">
+                                Bài test gồm 54 câu hỏi, thời gian làm bài khoảng 15-20 phút. Hãy trả lời trung thực để có kết quả chính xác nhất.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="high-school-content">
+                 <div class="bg-white rounded-xl shadow-lg overflow-hidden p-6 md:p-8 max-w-4xl mx-auto card-hover transition duration-300">
+                    <div class="flex flex-col md:flex-row gap-8">
+                        <div class="md:w-1/3 flex flex-col items-center md:items-start">
+                            <div class="bg-green-100 rounded-lg p-6 w-full h-full flex flex-col justify-center items-center text-center md:text-left">
+                                <i class="fas fa-graduation-cap text-green-600 text-5xl mb-4"></i>
+                                <h3 class="text-2xl font-bold text-gray-800 mb-2">Trắc nghiệm THPT</h3>
+                                <p class="text-gray-600 mb-6">Định hướng khối thi và ngành nghề dựa trên năng lực học tập.</p>
+                                <button onclick="startTest('high-school')" class="w-full bg-green-600 text-white py-3 px-6 rounded-lg hover:bg-green-700 transition duration-300 transform hover:scale-105">
+                                     Bắt đầu làm bài <i class="fas fa-arrow-right ml-2"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="md:w-2/3">
+                            <h4 class="text-xl font-semibold text-gray-800 mb-4">Giới thiệu về trắc nghiệm THPT</h4>
+                            <p class="text-gray-600 mb-4">
+                                Bài trắc nghiệm này giúp học sinh THPT (lớp 10-12) xác định khối thi và ngành nghề tiềm năng dựa trên điểm trung bình các môn học.
+                            </p>
+                            <div class="mb-6">
+                                <h5 class="font-medium text-gray-700 mb-2">Các khối thi chính:</h5>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="bg-gray-100 px-3 py-1 rounded-full text-sm font-medium text-gray-700">Khối A (Toán, Lý, Hóa)</span>
+                                    <span class="bg-gray-100 px-3 py-1 rounded-full text-sm font-medium text-gray-700">Khối A1 (Toán, Lý, Anh)</span>   
+                                    <span class="bg-gray-100 px-3 py-1 rounded-full text-sm font-medium text-gray-700">Khối B (Toán, Hóa, Sinh)</span>
+                                    <span class="bg-gray-100 px-3 py-1 rounded-full text-sm font-medium text-gray-700">Khối C (Văn, Sử, Địa)</span>
+                                    <span class="bg-gray-100 px-3 py-1 rounded-full text-sm font-medium text-gray-700">Khối D (Toán, Văn, Anh)</span>
+                                    <span class="bg-gray-100 px-3 py-1 rounded-full text-sm font-medium text-gray-700">Khối Khoa học Tự nhiên: (Toán, Lý, Hóa, Sinh)</span>
+                                    <span class="bg-gray-100 px-3 py-1 rounded-full text-sm font-medium text-gray-700">Khối Khoa học Xã hội: (Văn, Sử, Địa, GDCD)</span>
+                                    <span class="bg-gray-100 px-3 py-1 rounded-full text-sm font-medium text-gray-700">Khối Năng khiếu</span>
+                                </div>
+                            </div>
+                            <p class="text-gray-600 mb-2">
+                                <strong>Cách thực hiện:</strong> Nhập điểm trung bình các môn học chính từ lớp 10 đến lớp 12. Hệ thống sẽ phân tích và đề xuất các khối thi, ngành nghề phù hợp nhất.
+                            </p>
+                            <p class="text-gray-600">
+                                Kết quả sẽ hiển thị biểu đồ so sánh điểm số các khối và danh sách gợi ý ngành nghề tương ứng.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-content" id="middle-school-content">
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden p-6 md:p-8 max-w-4xl mx-auto card-hover transition duration-300">
+                    <div class="flex flex-col md:flex-row gap-8">
+                        <div class="md:w-1/3 flex flex-col items-center md:items-start">
+                             <div class="bg-purple-100 rounded-lg p-6 w-full h-full flex flex-col justify-center items-center text-center md:text-left">
+                                <i class="fas fa-school text-purple-600 text-5xl mb-4"></i>
+                                <h3 class="text-2xl font-bold text-gray-800 mb-2">Trắc nghiệm THCS</h3>
+                                <p class="text-gray-600 mb-6">Định hướng sớm năng khiếu và thế mạnh học tập từ cấp Trung học cơ sở.</p>
+                                <button onclick="startTest('middle-school')" class="w-full bg-purple-600 text-white py-3 px-6 rounded-lg hover:bg-purple-700 transition duration-300 transform hover:scale-105">
+                                    Bắt đầu nhập điểm <i class="fas fa-edit ml-2"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="md:w-2/3">
+                            <h4 class="text-xl font-semibold text-gray-800 mb-4">Giới thiệu về trắc nghiệm THCS</h4>
+                            <p class="text-gray-600 mb-4">
+                                Bài trắc nghiệm dành cho học sinh cấp 2 (từ lớp 6 đến lớp 9) giúp phát hiện sớm các môn học thế mạnh, năng khiếu tiềm ẩn và đưa ra định hướng ban đầu cho việc chọn trường THPT và nghề nghiệp tương lai.
+                            </p>
+                            <div class="mb-6">
+                                <h5 class="font-medium text-gray-700 mb-2">Đặc điểm nổi bật:</h5>
+                                <ul class="space-y-2 text-gray-600">
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check-circle text-purple-500 mt-1 mr-2 flex-shrink-0"></i>
+                                        <span>Đánh giá năng lực học tập các môn cơ bản (Toán, Văn, Ngoại ngữ, Tự nhiên, Xã hội).</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check-circle text-purple-500 mt-1 mr-2 flex-shrink-0"></i>
+                                        <span>Phát hiện các nhóm môn học nổi trội.</span>
+                                    </li>
+                                     <li class="flex items-start">
+                                        <i class="fas fa-check-circle text-purple-500 mt-1 mr-2 flex-shrink-0"></i>
+                                        <span>Gợi ý các lĩnh vực nghề nghiệp phù hợp với thế mạnh.</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check-circle text-purple-500 mt-1 mr-2 flex-shrink-0"></i>
+                                        <span>Đề xuất hướng chọn ban học ở cấp THPT.</span>
+                                    </li>
+                                </ul>
+                            </div>
+                            <p class="text-gray-600">
+                                <strong>Cách thực hiện:</strong> Nhập điểm trung bình các môn học chính từ lớp 6 đến lớp 9. Hệ thống sẽ phân tích và đưa ra gợi ý.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="holland-test-screen" class="py-16 bg-gray-100 hidden">
+        <div class="container mx-auto px-4">
+            <div id="holland-test-container" class="bg-white rounded-xl shadow-lg overflow-hidden max-w-5xl mx-auto">
+                </div>
+        </div>
+    </section>
+
+    <section id="high-school-test-screen" class="py-16 bg-gray-100 hidden">
+        <div class="container mx-auto px-4">
+            <div id="high-school-test-container" class="bg-white rounded-xl shadow-lg overflow-hidden max-w-4xl mx-auto">
+                 </div>
+        </div>
+    </section>
+
+    <section id="middle-school-test-screen" class="py-16 bg-gray-100 hidden">
+        <div class="container mx-auto px-4">
+            <div id="middle-school-test-container" class="bg-white rounded-xl shadow-lg overflow-hidden max-w-4xl mx-auto">
+                 </div>
+        </div>
+    </section>
+
+     <section id="about" class="py-16 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">Về chúng tôi</h2>
+                <div class="w-24 h-1 bg-blue-600 mx-auto mb-6"></div>
+            </div>
+
+            <div class="max-w-4xl mx-auto">
+                <div class="bg-white rounded-xl shadow-lg p-8 md:p-12 mb-8">
+                    <div class="flex flex-col md:flex-row items-center gap-8">
+                        <div class="md:w-1/3">
+                            <div class="bg-gradient-to-br from-blue-500 to-purple-600 w-32 h-32 rounded-full flex items-center justify-center mx-auto">
+                                <i class="fas fa-lightbulb text-white text-6xl"></i>
+                            </div>
+                        </div>
+                        <div class="md:w-2/3">
+                            <h3 class="text-2xl font-bold text-gray-800 mb-4">ANYZ - Đồng hành cùng giáo dục</h3>
+                            <p class="text-gray-700 mb-4">
+                                ANYZ là nền tảng chuyển đổi số giáo dục, cung cấp giải pháp toàn diện cho học sinh, giáo viên và nhà trường.
+                            </p>
+                            <p class="text-gray-700 mb-4">
+                                Chúng tôi tin rằng việc kết hợp công nghệ số với phương pháp giáo dục hiện đại sẽ mang lại cơ hội phát triển tốt nhất cho mỗi học sinh.
+                            </p>
+                            <p class="text-gray-700">
+                                Với sứ mệnh giúp học sinh khám phá tiềm năng, phát triển kỹ năng và định hướng tương lai, ANYZ không ngừng đổi mới và hoàn thiện hệ sinh thái giáo dục số.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-white p-6 rounded-xl shadow-md text-center">
+                        <div class="text-4xl font-bold text-blue-600 mb-2">10,000+</div>
+                        <p class="text-gray-600">Học sinh sử dụng</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-md text-center">
+                        <div class="text-4xl font-bold text-green-600 mb-2">500+</div>
+                        <p class="text-gray-600">Trường học đối tác</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-md text-center">
+                        <div class="text-4xl font-bold text-purple-600 mb-2">50+</div>
+                        <p class="text-gray-600">Khóa học chất lượng</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="testimonials" class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">Phản hồi từ cộng đồng</h2>
+                 <div class="w-24 h-1 bg-blue-600 mx-auto mb-6"></div>
+                 <p class="text-lg text-gray-600">Những chia sẻ từ học sinh, giáo viên và phụ huynh</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                 <div class="bg-gray-50 p-6 rounded-xl shadow-md card-hover transition duration-300">
+                    <div class="flex items-center mb-4">
+                        <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="User" class="w-12 h-12 rounded-full mr-4">
+                        <div>
+                            <p class="font-semibold text-gray-800">Nguyễn Văn An</p>
+                            <p class="text-sm text-gray-500">Học sinh lớp 12</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-600 italic">"Bài test Holland rất chính xác! Nó giúp em hiểu rõ hơn về bản thân và xác định được ngành Công nghệ Thông tin là phù hợp nhất."</p>
+                </div>
+                 <div class="bg-gray-50 p-6 rounded-xl shadow-md card-hover transition duration-300">
+                    <div class="flex items-center mb-4">
+                        <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="User" class="w-12 h-12 rounded-full mr-4">
+                        <div>
+                            <p class="font-semibold text-gray-800">Trần Thị Bích</p>
+                            <p class="text-sm text-gray-500">Học sinh lớp 9</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-600 italic">"Em đã làm bài test THCS và thấy rất hữu ích. Kết quả gợi ý em nên tập trung vào các môn xã hội và em thấy đúng với sở thích của mình."</p>
+                </div>
+                <div class="bg-gray-50 p-6 rounded-xl shadow-md card-hover transition duration-300">
+                    <div class="flex items-center mb-4">
+                        <img src="https://randomuser.me/api/portraits/men/51.jpg" alt="User" class="w-12 h-12 rounded-full mr-4">
+                        <div>
+                            <p class="font-semibold text-gray-800">Lê Minh Hải</p>
+                            <p class="text-sm text-gray-500">Học sinh lớp 11</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-600 italic">"Phần trắc nghiệm THPT dựa trên điểm số rất thực tế. Biểu đồ so sánh các khối thi giúp em dễ dàng thấy được thế mạnh và chọn khối D."</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer id="footer" class="gradient-bg text-white pt-12 pb-8">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                <!-- Thông tin chính -->
+                <div class="col-span-1 md:col-span-2">
+                    <div class="flex items-center space-x-3 mb-4">
+                        <i class="fas fa-lightbulb text-3xl"></i>
+                        <h3 class="text-2xl font-bold">ANYZ</h3>
+                    </div>
+                    <p class="text-blue-100 mb-4">
+                        Hệ sinh thái chuyển đổi số hỗ trợ học tập & hướng nghiệp.
+                    </p>
+                    <p class="text-blue-200 text-sm">
+                        Nơi giáo viên, học sinh và nhà trường sử dụng công cụ số để học tập hiệu quả hơn, khám phá bản thân và định hướng nghề nghiệp tương lai.
+                    </p>
+                </div>
+                
+                <!-- Liên kết nhanh -->
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Liên kết nhanh</h4>
+                    <ul class="space-y-2 text-blue-100">
+                        <li><a href="#hero" class="hover:text-white transition"><i class="fas fa-home mr-2"></i>Trang chủ</a></li>
+                        <li><a href="#courses" class="hover:text-white transition"><i class="fas fa-book mr-2"></i>Khóa học</a></li>
+                        <li><a href="#digital-transformation" class="hover:text-white transition"><i class="fas fa-laptop-code mr-2"></i>Chuyển đổi số</a></li>
+                        <li><a href="#tests" class="hover:text-white transition"><i class="fas fa-clipboard-check mr-2"></i>Hướng nghiệp</a></li>
+                        <li><a href="#about" class="hover:text-white transition"><i class="fas fa-info-circle mr-2"></i>Về chúng tôi</a></li>
+                    </ul>
+                </div>
+                
+                <!-- Liên hệ -->
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">Liên hệ</h4>
+                    <ul class="space-y-3 text-blue-100 text-sm">
+                        <li class="flex items-start">
+                            <i class="fas fa-map-marker-alt mt-1 mr-3 flex-shrink-0"></i>
+                            <span>Số 50-52 Liễu Giai, Ba Đình, Hà Nội</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-envelope mt-1 mr-3 flex-shrink-0"></i>
+                            <a href="mailto:thucnghiemkhgd@gmail.com" class="hover:text-white transition">thucnghiemkhgd@gmail.com</a>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-phone mt-1 mr-3 flex-shrink-0"></i>
+                            <a href="tel:+842437628007" class="hover:text-white transition">(+84) 024 3762 8007</a>
+                        </li>
+                    </ul>
+                    <div class="mt-4">
+                        <p class="text-sm font-semibold mb-2">Kết nối với chúng tôi</p>
+                        <div class="flex space-x-3">
+                            <a href="#" class="bg-blue-600 hover:bg-blue-700 w-10 h-10 rounded-full flex items-center justify-center transition">
+                                <i class="fab fa-facebook-f"></i>
+                            </a>
+                            <a href="#" class="bg-red-600 hover:bg-red-700 w-10 h-10 rounded-full flex items-center justify-center transition">
+                                <i class="fab fa-youtube"></i>
+                            </a>
+                            <a href="#" class="bg-blue-500 hover:bg-blue-600 w-10 h-10 rounded-full flex items-center justify-center transition">
+                                <i class="fab fa-linkedin-in"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Support Links -->
+            <div class="border-t border-blue-500 pt-6 pb-4">
+                <div class="flex flex-wrap justify-center gap-4 text-blue-200 text-sm mb-4">
+                    <a href="#" class="hover:text-white transition">Chính sách bảo mật</a>
+                    <span>|</span>
+                    <a href="#" class="hover:text-white transition">Điều khoản sử dụng</a>
+                    <span>|</span>
+                    <a href="#" class="hover:text-white transition">Hỗ trợ kỹ thuật</a>
+                    <span>|</span>
+                    <a href="#" class="hover:text-white transition">Hướng dẫn sử dụng</a>
+                </div>
+                <div class="text-center text-blue-200 text-sm">
+                    &copy; <span id="current-year"></span> ANYZ - Hệ sinh thái giáo dục số. Bản quyền thuộc về ANYZ.
+                </div>
+            </div>
+        </div>
+    </footer>
+
+
+    <script>
+        // --- Utility Functions (from Code 1) ---
+        function scrollToTests() {
+            document.getElementById('tests').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function switchTab(tabId) {
+            const tabContents = document.querySelectorAll('.tab-content');
+            const tabButtons = document.querySelectorAll('.tab-btn');
+            const testScreens = document.querySelectorAll('section[id$="-test-screen"]'); // Select all test screen sections
+
+            // Hide all test screens first
+            testScreens.forEach(screen => screen.classList.add('hidden'));
+            // Hide main tests section if any test screen was active (optional, depends on desired flow)
+            // document.getElementById('tests').classList.remove('hidden');
+
+            tabContents.forEach(content => {
+                content.classList.remove('active');
+            });
+            tabButtons.forEach(button => {
+                button.classList.remove('active', 'text-blue-600', 'border-blue-600', 'border-green-600', 'border-purple-600');
+                 button.classList.add('text-gray-500', 'border-transparent');
+                 // Remove specific hover borders
+                 button.classList.remove('hover:border-blue-400', 'hover:border-green-400', 'hover:border-purple-400');
+                 // Re-add default hover border color based on type or a generic one
+                 if (button.id.includes('holland')) button.classList.add('hover:border-blue-400');
+                 else if (button.id.includes('high-school')) button.classList.add('hover:border-green-400');
+                 else if (button.id.includes('middle-school')) button.classList.add('hover:border-purple-400');
+            });
+
+            document.getElementById(`${tabId}-content`).classList.add('active');
+            const activeButton = document.getElementById(`${tabId}-tab`);
+            activeButton.classList.add('active', 'text-blue-600'); // Keep active text blue for consistency
+            activeButton.classList.remove('text-gray-500', 'border-transparent');
+
+            // Add specific active border color
+            if (tabId === 'holland') activeButton.classList.add('border-blue-600');
+            else if (tabId === 'high-school') activeButton.classList.add('border-green-600');
+            else if (tabId === 'middle-school') activeButton.classList.add('border-purple-600');
+
+        }
+
+        // Mobile menu toggle
+        const menuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        menuButton.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+        // Close mobile menu on link click
+        mobileMenu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+            });
+        });
+
+        // Set current year in footer
+        document.getElementById('current-year').textContent = new Date().getFullYear();
+
+        // --- Test Logic (from Code 2, Adapted) ---
+
+        // --- Data Structures ---
+        const hollandQuestions = [
+            { text: "Tôi thích sửa chữa đồ đạc, máy móc.", type: "R" },
+            { text: "Tôi thích giải các bài toán đố hoặc ô chữ.", type: "I" },
+            { text: "Tôi là người có óc sáng tạo.", type: "A" },
+            { text: "Tôi thích giúp đỡ người khác giải quyết vấn đề của họ.", type: "S" },
+            { text: "Tôi là người có tham vọng, luôn đặt ra mục tiêu cho mình.", type: "E" },
+            { text: "Tôi thích làm việc theo quy trình, có kế hoạch.", type: "C" },
+            { text: "Tôi thích lắp ráp các mô hình.", type: "R" },
+            { text: "Tôi thích đọc sách, tạp chí khoa học.", type: "I" },
+            { text: "Tôi thích chơi nhạc cụ.", type: "A" },
+            { text: "Tôi thích tham gia các hoạt động tình nguyện.", type: "S" },
+            { text: "Tôi thích bán hàng hoặc quảng bá sản phẩm.", type: "E" },
+            { text: "Tôi thích sắp xếp đồ đạc ngăn nắp, gọn gàng.", type: "C" },
+            { text: "Tôi thích làm việc ngoài trời.", type: "R" },
+            { text: "Tôi thích tìm hiểu nguyên lý hoạt động của sự vật.", type: "I" },
+            { text: "Tôi thích vẽ, chụp ảnh hoặc điêu khắc.", type: "A" },
+            { text: "Tôi thích dạy hoặc hướng dẫn người khác.", type: "S" },
+            { text: "Tôi thích lãnh đạo một nhóm.", type: "E" },
+            { text: "Tôi thích làm việc với các con số, dữ liệu.", type: "C" },
+            { text: "Tôi thích sử dụng các dụng cụ, công cụ.", type: "R" },
+            { text: "Tôi thích làm các thí nghiệm.", type: "I" },
+            { text: "Tôi thích tham dự các buổi hòa nhạc, triển lãm nghệ thuật.", type: "A" },
+            { text: "Tôi là người biết lắng nghe.", type: "S" },
+            { text: "Tôi thích thuyết phục người khác.", type: "E" },
+            { text: "Tôi thích lưu trữ hồ sơ, tài liệu cẩn thận.", type: "C" },
+            { text: "Tôi có khả năng về cơ khí.", type: "R" },
+            { text: "Tôi có khả năng về toán học.", type: "I" },
+            { text: "Tôi có khả năng về nghệ thuật (nhạc, họa...).", type: "A" },
+            { text: "Tôi thích chăm sóc người khác.", type: "S" },
+            { text: "Tôi có khả năng diễn đạt tốt.", type: "E" },
+            { text: "Tôi là người có óc tổ chức.", type: "C" },
+            { text: "Tôi thích các hoạt động thể chất.", type: "R" },
+            { text: "Tôi thích phân tích các vấn đề phức tạp.", type: "I" },
+            { text: "Tôi thích thể hiện cảm xúc của mình.", type: "A" },
+            { text: "Tôi thích làm việc nhóm.", type: "S" },
+            { text: "Tôi thích quản lý công việc kinh doanh.", type: "E" },
+            { text: "Tôi chú ý đến các chi tiết.", type: "C" },
+            { text: "Tôi thích xây dựng, lắp đặt.", type: "R" },
+            { text: "Tôi có tư duy logic.", type: "I" },
+            { text: "Tôi có trí tưởng tượng phong phú.", type: "A" },
+            { text: "Tôi là người thân thiện, dễ gần.", type: "S" },
+            { text: "Tôi là người quyết đoán.", type: "E" },
+            { text: "Tôi thích tuân thủ các quy định.", type: "C" },
+            { text: "Tôi thích lái xe hoặc vận hành máy móc.", type: "R" },
+            { text: "Tôi thích nghiên cứu các chủ đề mới.", type: "I" },
+            { text: "Tôi thích viết văn, làm thơ.", type: "A" },
+            { text: "Tôi thích tham gia các câu lạc bộ, hội nhóm.", type: "S" },
+            { text: "Tôi thích khởi nghiệp.", type: "E" },
+            { text: "Tôi thích làm việc trong môi trường văn phòng.", type: "C" },
+            { text: "Tôi là người thực tế.", type: "R" },
+            { text: "Tôi là người tò mò, ham học hỏi.", type: "I" },
+            { text: "Tôi là người độc lập, không thích gò bó.", type: "A" },
+            { text: "Tôi là người tốt bụng, hay giúp đỡ.", type: "S" },
+            { text: "Tôi là người tự tin.", type: "E" },
+            { text: "Tôi là người cẩn thận, tỉ mỉ.", type: "C" }
+        ];
+
+        const hollandTypes = {
+            R: { name: "Thực tế (Realistic)", description: "Người thuộc nhóm này thường có khả năng về kỹ thuật, công nghệ, hệ thống; thích làm việc với đồ vật, máy móc, động thực vật; thích làm các công việc ngoài trời.", careers: ["Kỹ sư cơ khí", "Điện", "Xây dựng", "Nông nghiệp", "Lâm nghiệp", "Công nhân kỹ thuật", "Lái xe", "Huấn luyện viên thể thao"] },
+            I: { name: "Nghiên cứu (Investigative)", description: "Người thuộc nhóm này có khả năng về quan sát, khám phá, phân tích, đánh giá và giải quyết các vấn đề.", careers: ["Nhà khoa học", "Nghiên cứu viên", "Bác sĩ", "Dược sĩ", "Chuyên gia phân tích dữ liệu", "Lập trình viên"] },
+            A: { name: "Nghệ thuật (Artistic)", description: "Người thuộc nhóm này có khả năng về nghệ thuật, trực giác, khả năng tưởng tượng, sáng tạo; thích làm việc trong các môi trường mang tính ngẫu hứng, không có khuôn mẫu.", careers: ["Nhà văn", "Nhà báo", "Nhạc sĩ", "Ca sĩ", "Diễn viên", "Họa sĩ", "Nhà thiết kế (đồ họa, thời trang, nội thất)"] },
+            S: { name: "Xã hội (Social)", description: "Người thuộc nhóm này có khả năng về ngôn ngữ, giảng giải, giao tiếp; thích làm việc, giúp đỡ, chăm sóc, hoặc huấn luyện người khác.", careers: ["Giáo viên", "Chuyên gia tâm lý", "Nhân viên công tác xã hội", "Tư vấn viên", "Hướng dẫn viên du lịch", "Y tá", "Điều dưỡng"] },
+            E: { name: "Quản lý (Enterprising)", description: "Người thuộc nhóm này có khả năng về kinh doanh, lãnh đạo, quản lý, thuyết phục; thích làm việc, gây ảnh hưởng, hoặc chỉ đạo người khác.", careers: ["Nhà quản lý", "Doanh nhân", "Luật sư", "Nhân viên kinh doanh", "Marketing", "Chuyên viên PR", "Chính trị gia"] },
+            C: { name: "Nghiệp vụ (Conventional)", description: "Người thuộc nhóm này có khả năng về tính toán, thống kê, làm việc với các con số, dữ liệu; thích làm việc trong môi trường có tổ chức, quy củ, đòi hỏi sự tỉ mỉ, chính xác.", careers: ["Kế toán", "Kiểm toán", "Thư ký", "Nhân viên ngân hàng", "Thủ thư", "Chuyên viên hành chính", "Lập trình viên cơ sở dữ liệu"] }
+        };
+
+        const highSchoolSubjects = ["Toán", "Lý", "Hóa", "Sinh", "Văn", "Sử", "Địa", "Ngoại ngữ", "GDCD", "Tin học"];
+        const middleSchoolSubjects = ["Toán", "Ngữ văn", "Ngoại ngữ", "KHTN (Lý-Hóa-Sinh)", "Lịch sử & Địa lý", "GDCD", "Tin học", "Công nghệ"]; // Gộp Lý-Hoá-Sinh thành KHTN
+
+        const highSchoolBlocks = {
+            "Khối A (Toán, Lý, Hóa)": ["Toán", "Lý", "Hóa"],
+            "Khối A1 (Toán, Lý, Anh)": ["Toán", "Lý", "Ngoại ngữ"],
+            "Khối B (Toán, Hóa, Sinh)": ["Toán", "Hóa", "Sinh"],
+            "Khối C (Văn, Sử, Địa)": ["Văn", "Sử", "Địa"],
+            "Khối D (Toán, Văn, Anh)": ["Toán", "Văn", "Ngoại ngữ"],
+            "Khối Khoa học Tự nhiên": ["Toán", "Lý", "Hóa", "Sinh"], // Tổng hợp
+            "Khối Khoa học Xã hội": ["Văn", "Sử", "Địa", "GDCD"], // Tổng hợp
+            "Khối Năng khiếu (Yêu cầu môn bổ sung)": [] // Placeholder
+        };
+
+         const middleSchoolFieldSuggestions = {
+             "Khoa học Tự nhiên (Toán, KHTN)": ["Toán", "KHTN (Lý-Hóa-Sinh)"],
+             "Khoa học Xã hội (Văn, Sử-Địa, GDCD)": ["Ngữ văn", "Lịch sử & Địa lý", "GDCD"],
+             "Ngoại ngữ & Tin học": ["Ngoại ngữ", "Tin học"],
+             "Công nghệ & Kỹ thuật": ["Công nghệ", "Toán"]
+         };
+
+        // --- State Variables ---
+        const state = {
+            currentTest: null,
+            currentQuestionIndex: 0,
+            answers: {},
+            scores: {},
+            results: null,
+            chartInstances: {
+                holland: null,
+                highSchool: null,
+                middleSchool: null
+            }
+        };
+
+        // --- Local Storage Functions ---
+        const storage = {
+            save: () => {
+                try {
+                    const dataToSave = {
+                        currentTest: state.currentTest,
+                        currentQuestionIndex: state.currentQuestionIndex,
+                        answers: state.answers,
+                        scores: state.scores,
+                        results: state.results
+                    };
+                    localStorage.setItem('careerTestData', JSON.stringify(dataToSave));
+                } catch (error) {
+                    console.error('Error saving data:', error);
+                }
+            },
+
+            load: () => {
+                try {
+                    const savedData = localStorage.getItem('careerTestData');
+                    if (savedData) {
+                        const parsedData = JSON.parse(savedData);
+                        Object.assign(state, {
+                            currentTest: parsedData.currentTest,
+                            currentQuestionIndex: parsedData.currentQuestionIndex || 0,
+                            answers: parsedData.answers || {},
+                            scores: parsedData.scores || {},
+                            results: parsedData.results
+                        });
+                    } else {
+                        // Initialize if no saved data
+                        Object.assign(state, {
+                            currentTest: null,
+                            currentQuestionIndex: 0,
+                            answers: {},
+                            scores: {},
+                            results: null
+                        });
+                    }
+                } catch (error) {
+                    console.error('Error loading data:', error);
+                    // Initialize with default values on error
+                    Object.assign(state, {
+                        currentTest: null,
+                        currentQuestionIndex: 0,
+                        answers: {},
+                        scores: {},
+                        results: null
+                    });
+                }
+            },
+
+            clear: (testType) => {
+                try {
+                    if (testType === 'holland') {
+                        state.answers = {};
+                        state.currentQuestionIndex = 0;
+                    } else if (testType === 'high-school' || testType === 'middle-school') {
+                        state.scores = {};
+                    }
+                    state.results = null;
+                    storage.save();
+                } catch (error) {
+                    console.error('Error clearing data:', error);
+                }
+            }
+        };
+
+        // --- Test Rendering Functions ---
+
+        // Helper for slower, smoother scrolling
+        function smoothScrollTo(targetY, duration = 1200) {
+            const startY = window.scrollY || window.pageYOffset;
+            const distance = targetY - startY;
+            const startTime = performance.now();
+            function step(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                // Ease in-out
+                const ease = progress < 0.5
+                    ? 2 * progress * progress
+                    : -1 + (4 - 2 * progress) * progress;
+                window.scrollTo(0, startY + distance * ease);
+                if (progress < 1) {
+                    requestAnimationFrame(step);
+                }
+            }
+            requestAnimationFrame(step);
+        }
+
+        function startTest(testType) {
+            state.currentTest = testType;
+            storage.load(); // Load data for the current test
+
+            // Hide the intro/selection section and show the specific test screen
+            document.getElementById('tests').classList.add('hidden'); // Hide the main selection area
+            document.getElementById(`${testType}-test-screen`).classList.remove('hidden');
+            //window.scrollTo({ top: 0, behavior: 'smooth' }); // Scroll to top
+
+            // Center the test screen in the viewport
+            setTimeout(() => {
+                const testScreen = document.getElementById(`${testType}-test-screen`);
+                if (testScreen) {
+                    const rect = testScreen.getBoundingClientRect();
+                    const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+                    const offset = rect.top + scrollTop - (window.innerHeight / 2) + (rect.height / 2);
+                    smoothScrollTo(offset, 1000);
+                }
+            }, 50);
+
+            // If results already exist for this test, show them directly
+            if (state.results && state.currentTest === testType) {
+                if (testType === 'holland') renderHollandResults();
+                else if (testType === 'high-school') renderHighSchoolResults();
+                else if (testType === 'middle-school') renderMiddleSchoolResults();
+            } else {
+                // Otherwise, start from the beginning (intro)
+                storage.clear(testType); // Clear previous data when starting fresh
+                if (testType === 'holland') {
+                    state.currentQuestionIndex = 0; // Reset question index
+                    renderHollandIntro(); // Show intro screen first
+                } else if (testType === 'high-school') renderHighSchoolIntro();
+                else if (testType === 'middle-school') renderMiddleSchoolIntro();
+            }
+            storage.save(); // Save the current test type
+        }
+
+         function backToTests() {
+             const testScreens = document.querySelectorAll('section[id$="-test-screen"]');
+             testScreens.forEach(screen => screen.classList.add('hidden'));
+             document.getElementById('tests').classList.remove('hidden');
+             window.scrollTo({ top: 0, behavior: 'smooth' });
+
+             // Optionally switch back to the tab of the test just exited
+             if (state.currentTest) {
+                 switchTab(state.currentTest); // Assumes currentTest holds the last viewed test ID ('holland', 'high-school', 'middle-school')
+             }
+             state.currentTest = null; // Reset current test when going back
+             // Don't clear data here, allow resuming later
+         }
+
+        function restartTest(testType) {
+            storage.clear(testType);
+            if (testType === 'holland') {
+                chartManager.destroy('holland');
+                renderHollandIntro();
+            } else if (testType === 'high-school') {
+                chartManager.destroy('high-school');
+                renderHighSchoolIntro();
+            } else if (testType === 'middle-school') {
+                 chartManager.destroy('middle-school');
+                 renderMiddleSchoolIntro();
+            }
+        }
+
+        // --- Holland Test Rendering ---
+        function renderHollandIntro() {
+            const container = document.getElementById('holland-test-container');
+            container.innerHTML = `
+                <div class="bg-blue-600 text-white px-6 py-4">
+                    <h2 class="text-xl font-bold text-center">Trắc nghiệm Holland (RIASEC)</h2>
+                </div>
+                <div class="p-6 md:p-8 text-center">
+                    <i class="fas fa-question-circle text-blue-500 text-6xl mb-6"></i>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4">Bạn đã sẵn sàng khám phá?</h3>
+                    <p class="text-gray-600 mb-8 max-w-lg mx-auto">Bài trắc nghiệm gồm ${hollandQuestions.length} câu hỏi về sở thích và hoạt động. Hãy chọn mức độ phù hợp nhất với bạn cho mỗi câu. Không có câu trả lời đúng hay sai, hãy trả lời trung thực.</p>
+                    <button onclick="renderHollandQuestionnaire()" class="bg-blue-600 text-white py-3 px-8 rounded-lg hover:bg-blue-700 transition duration-300 transform hover:scale-105 text-lg">
+                        Bắt đầu làm bài <i class="fas fa-play ml-2"></i>
+                    </button>
+                    <button onclick="fillDemoAnswers()" class="mt-4 bg-yellow-500 text-white py-2 px-6 rounded-lg hover:bg-yellow-600 transition duration-300">
+                        <i class="fas fa-vial mr-2"></i> Demo Test
+                    </button>
+                 </div>
+            `;
+        }
+
+        // Add this function before renderHollandQuestionnaire
+        function fillDemoAnswers() {
+            // Clear any existing answers
+            state.answers = {};
+            
+            // Fill in demo answers for all questions
+            hollandQuestions.forEach((question, index) => {
+                // Generate a random score between 3-5 for each question
+                // This ensures we get meaningful results
+                state.answers[index] = Math.floor(Math.random() * 3) + 3;
+            });
+            
+            // Save the demo answers
+            storage.save();
+            
+            // Calculate results and show them
+            calculateHollandResults();
+            renderHollandResults();
+
+            // Wait for chart to be rendered before enabling PDF download
+            setTimeout(() => {
+                // Enable the PDF download button
+                const pdfButton = document.querySelector('button[onclick^="exportToPDF"]');
+                if (pdfButton) {
+                    pdfButton.disabled = false;
+                    pdfButton.classList.remove('opacity-50', 'cursor-not-allowed');
+                }
+            }, 1000); // Wait 1 second for chart to render
+        }
+
+        function renderHollandQuestionnaire() {
+            const container = document.getElementById('holland-test-container');
+            const question = hollandQuestions[state.currentQuestionIndex];
+            const totalQuestions = hollandQuestions.length;
+            const progress = ((state.currentQuestionIndex + 1) / totalQuestions) * 100;
+            const savedAnswer = state.answers[state.currentQuestionIndex]; // Get saved answer for this question
+
+            const options = [
+                { value: 1, text: "Rất không phù hợp / Không thích" },
+                { value: 2, text: "Không phù hợp / Không thích lắm" },
+                { value: 3, text: "Bình thường / Không rõ" },
+                { value: 4, text: "Phù hợp / Khá thích" },
+                { value: 5, text: "Rất phù hợp / Rất thích" },
+            ];
+
+            container.innerHTML = `
+                <div class="bg-blue-600 text-white px-6 py-4">
+                     <div class="flex justify-between items-center mb-2">
+                         <h2 class="text-lg font-semibold">Trắc nghiệm Holland</h2>
+                         <span class="font-medium text-sm">Câu ${state.currentQuestionIndex + 1}/${totalQuestions}</span>
+                     </div>
+                     <div class="progress-bar bg-blue-400">
+                         <div class="progress-fill bg-white" style="width: ${progress}%"></div>
+                     </div>
+                </div>
+                <div class="p-6 md:p-8">
+                    <p class="text-lg font-semibold text-gray-800 mb-6 text-center min-h-[3em]">(${question.type}) ${question.text}</p>
+                    <div class="space-y-3 max-w-md mx-auto">
+                        ${options.map(option => `
+                            <button
+                                onclick="saveAnswer('holland', ${state.currentQuestionIndex}, ${option.value})"
+                                class="option-button w-full text-left p-3 rounded-lg border-2 border-gray-200 flex items-center justify-between ${savedAnswer === option.value ? 'selected' : ''}">
+                                <span>${option.text}</span>
+                                ${savedAnswer === option.value ? '<i class="fas fa-check-circle text-white"></i>' : '<i class="far fa-circle text-gray-400"></i>'}
+                            </button>
+                        `).join('')}
+                    </div>
+                    <div class="flex justify-between mt-8">
+                        <button onclick="prevQuestion('holland')" class="bg-gray-200 text-gray-700 py-2 px-6 rounded-lg hover:bg-gray-300 transition duration-300 ${state.currentQuestionIndex === 0 ? 'invisible' : ''}">
+                            <i class="fas fa-arrow-left mr-2"></i> Quay lại
+                        </button>
+                        <button onclick="nextQuestion('holland')" class="bg-blue-600 text-white py-2 px-6 rounded-lg hover:bg-blue-700 transition duration-300 ${savedAnswer === undefined ? 'opacity-50 cursor-not-allowed' : ''}" ${savedAnswer === undefined ? 'disabled' : ''}>
+                            ${state.currentQuestionIndex === hollandQuestions.length - 1 ? 'Xem kết quả' : 'Câu tiếp theo'} <i class="fas fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderHollandResults() {
+            const container = document.getElementById('holland-test-container');
+            if (!state.results || !state.results.scores) {
+                container.innerHTML = `<div class="p-6 text-center text-red-600">Chưa có dữ liệu kết quả. Vui lòng làm bài test.</div>`;
+                 return;
+            }
+
+            const sortedScores = Object.entries(state.results.scores).sort(([, a], [, b]) => b - a);
+            const topTypes = sortedScores.slice(0, 3); // Get top 3 types
+
+            const labels = sortedScores.map(([type]) => hollandTypes[type].name);
+            const data = sortedScores.map(([, score]) => score);
+
+             // Define background colors based on type for the chart
+             const backgroundColors = sortedScores.map(([type]) => {
+                 switch (type) {
+                     case 'R': return 'rgba(239, 68, 68, 0.6)'; // Red
+                     case 'I': return 'rgba(59, 130, 246, 0.6)'; // Blue
+                     case 'A': return 'rgba(245, 158, 11, 0.6)'; // Amber
+                     case 'S': return 'rgba(16, 185, 129, 0.6)'; // Emerald
+                     case 'E': return 'rgba(147, 51, 234, 0.6)'; // Purple
+                     case 'C': return 'rgba(249, 115, 22, 0.6)'; // Orange
+                     default: return 'rgba(107, 114, 128, 0.6)'; // Gray
+                 }
+             });
+             const borderColors = backgroundColors.map(color => color.replace('0.6', '1')); // Make border fully opaque
+
+            container.innerHTML = `
+                <div id="holland-result-content">
+                    <div id="holland-result-export">
+                        <div class="bg-blue-600 text-white px-6 py-4">
+                            <h2 class="text-xl font-bold text-center">Kết quả Trắc nghiệm Holland</h2>
+                        </div>
+                        <div class="p-6 md:p-8">
+                            <h3 class="text-2xl font-bold text-gray-800 mb-6 text-center">Điểm số của bạn theo 6 nhóm tính cách</h3>
+                            <div class="mb-8" style="width: 600px; max-width: 100%; margin: 0 auto; padding: 24px 0;">
+                                <canvas id="holland-chart" style="width: 100% !important; height: 350px !important; display: block;"></canvas>
+                            </div>
+
+                            <div class="flex items-center justify-center mb-4">
+                              <i class="fas fa-star text-yellow-400 text-2xl mr-2"></i>
+                              <h3 class="text-2xl font-bold text-gray-800">Nhóm tính cách nổi bật của bạn:</h3>
+                            </div>
+                            <div class="w-24 h-1 bg-gradient-to-r from-blue-400 to-purple-500 mx-auto mb-6 rounded"></div>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                                 ${topTypes.map(([type, score]) => `
+                                     <div class="result-card type-${type} border-l-4 rounded-lg shadow-md p-4 flex flex-col h-full">
+                                         <div class="flex-grow min-h-[140px]">
+                                             <h4 class="text-lg font-bold mb-1">${hollandTypes[type].name} (${type})</h4>
+                                             <div class="text-base font-semibold mb-2">${score} điểm</div>
+                                             <p class="text-sm mb-3">${hollandTypes[type].description}</p>
+                                         </div>
+                                         <p class="text-sm font-semibold mb-1">Ngành nghề gợi ý:</p>
+                                         <ul class="list-disc list-inside text-sm space-y-1">
+                                             ${hollandTypes[type].careers.slice(0, 4).map(career => `<li>${career}</li>`).join('')}
+                                             ${hollandTypes[type].careers.length > 4 ? '<li>... và nhiều ngành khác</li>' : ''}
+                                         </ul>
+                                     </div>
+                                 `).join('')}
+                            </div>
+
+                            <div class="flex flex-col items-center mt-8 mb-8">
+                              <div class="flex items-center mb-2">
+                                <i class="fas fa-key text-blue-500 mr-2"></i>
+                                <span class="text-lg font-semibold text-gray-700">Mã Holland của bạn (thứ tự 3 nhóm cao nhất):</span>
+                              </div>
+                              <span class="inline-flex items-center justify-center bg-blue-100 text-blue-700 font-mono text-2xl px-6 py-1.5 rounded-full shadow font-bold tracking-widest leading-none h-10">
+                                ${topTypes.map(([type]) => type).join('')}
+                              </span>
+                            </div>
+							<div>
+							
+							 <div class="flex flex-col items-center mt-8 mb-8">
+                              <div class="flex items-center mb-2">
+                                <i class="fas fa-key text-blue-500 mr-2"></i>
+                                <span class="text-lg font-semibold text-gray-700">Bạn hãy scan mã QR code để tìm ngành đào tạo phù hợp</span>
+                              </div>
+                              <span class="inline-flex items-center justify-center bg-blue-100 text-blue-700 font-mono text-2xl px-6 py-1.5 rounded-full shadow font-bold tracking-widest leading-none h-10">
+                              </span>
+                            </div>				
+                            <div class="text-center mt-8 mb-6">
+                                <div id="holland-qrcode" class="qr-code-container"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-center space-x-3">
+                        <button onclick="restartTest('holland'); scrollToTopAndMainPage()" class="bg-blue-600 text-white py-2 px-6 rounded-lg hover:bg-blue-700 transition duration-300">
+                            <i class="fas fa-redo mr-2"></i> Làm lại
+                        </button>
+                        <button onclick="exportToPDF('holland')" class="bg-red-600 text-white py-2 px-6 rounded-lg hover:bg-red-700 transition duration-300">
+                            <i class="fas fa-file-pdf mr-2"></i> Download PDF
+                        </button>
+                        <button onclick="backToTests()" class="bg-gray-200 text-gray-700 py-2 px-6 rounded-lg hover:bg-gray-300 transition duration-300">
+                            <i class="fas fa-list mr-2"></i> Bài test khác
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            // Render Chart
+            const ctx = document.getElementById('holland-chart').getContext('2d');
+             if (state.chartInstances.holland) {
+                 state.chartInstances.holland.destroy(); // Destroy previous chart if exists
+             }
+            state.chartInstances.holland = new Chart(ctx, {
+                type: 'radar', // or 'bar'
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Điểm số Holland',
+                        data: data,
+                        backgroundColor: backgroundColors,
+                        borderColor: borderColors,
+                        borderWidth: 1,
+                        pointBackgroundColor: borderColors, // Optional: Style points on radar
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: borderColors
+                    }]
+                },
+                 options: {
+                     responsive: true,
+                     maintainAspectRatio: false, // Allow chart to adapt height better
+                     scales: {
+                         r: { // Options for the radial axis (the score scale)
+                             angleLines: { display: true, color: 'rgba(0, 0, 0, 0.1)' },
+                             grid: { color: 'rgba(0, 0, 0, 0.1)' },
+                             pointLabels: {
+                                 font: { size: 12, weight: 'bold' },
+                                 color: '#374151' // gray-700
+                             },
+                             ticks: {
+                                 beginAtZero: true,
+                                 backdropColor: 'rgba(255, 255, 255, 0.75)', // Semi-transparent white background for ticks
+                                 color: '#4b5563', // gray-600
+                                 // suggestedMax: 45 // Max score for 9 questions * 5 points
+                                 stepSize: 5 // Adjust step size as needed
+                             }
+                         }
+                     },
+                     plugins: {
+                         legend: {
+                             display: false // Hide legend if only one dataset
+                         },
+                         tooltip: {
+                             callbacks: {
+                                 label: function(context) {
+                                     let label = context.dataset.label || '';
+                                     if (label) {
+                                         label += ': ';
+                                     }
+                                     if (context.parsed.r !== null) {
+                                         label += context.parsed.r + ' điểm';
+                                     }
+                                     return label;
+                                 }
+                             }
+                         }
+                     }
+                 }
+            });
+
+            // Generate QR Code
+            generateQRCode('holland-qrcode', 'https://diemthi.tuyensinh247.com/nganh-dao-tao.html');
+        }
+
+        // --- High School Test Rendering ---
+        function renderHighSchoolIntro() {
+            const container = document.getElementById('high-school-test-container');
+            container.innerHTML = `
+                 <div class="bg-green-600 text-white px-6 py-4">
+                     <h2 class="text-xl font-bold text-center">Trắc nghiệm Hướng nghiệp THPT</h2>
+                 </div>
+                 <div class="p-6 md:p-8 text-center">
+                     <i class="fas fa-file-alt text-green-500 text-6xl mb-6"></i>
+                     <h3 class="text-2xl font-bold text-gray-800 mb-4">Nhập điểm trung bình các môn học</h3>
+                     <p class="text-gray-600 mb-8 max-w-lg mx-auto">Vui lòng nhập điểm trung bình môn của bạn từ lớp 10 đến lớp 12 (nếu đã có). Hệ thống sẽ phân tích và đưa ra gợi ý khối thi, ngành nghề phù hợp.</p>
+                     <button onclick="renderHighSchoolForm()" class="bg-green-600 text-white py-3 px-8 rounded-lg hover:bg-green-700 transition duration-300 transform hover:scale-105 text-lg">
+                         Bắt đầu nhập điểm <i class="fas fa-edit ml-2"></i>
+                     </button>
+                     ${state.results && state.currentTest === 'high-school' ? `
+                        <button onclick="renderHighSchoolResults()" class="mt-4 bg-gray-500 text-white py-2 px-6 rounded-lg hover:bg-gray-600 transition duration-300">
+                            <i class="fas fa-eye mr-2"></i> Xem lại kết quả trước
+                        </button>
+                     ` : ''}
+                 </div>
+            `;
+        }
+
+        function renderHighSchoolForm() {
+            const container = document.getElementById('high-school-test-container');
+            const grades = [10, 11, 12];
+
+            // Load existing scores for the form
+            storage.load();
+            const currentScores = state.scores['high-school'] || {};
+
+            container.innerHTML = `
+                <div class="bg-green-600 text-white px-6 py-4">
+                    <h2 class="text-xl font-bold">Nhập điểm trung bình môn (Lớp 10-12)</h2>
+                </div>
+                <div class="p-6 md:p-8">
+                     <p class="text-sm text-gray-500 mb-6 text-center">Nhập điểm tổng kết trung bình môn cho từng lớp. Nếu chưa có điểm lớp nào, bạn có thể bỏ trống.</p>
+                    <div class="overflow-x-auto rounded-lg border border-gray-200">
+                        <table class="w-full min-w-[600px]">
+                            <thead class="bg-gray-100">
+                                <tr class="text-left text-gray-600 uppercase text-sm">
+                                    <th class="p-3 font-semibold">Môn học</th>
+                                    ${grades.map(grade => `<th class="p-3 font-semibold text-center">Lớp ${grade}</th>`).join('')}
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-200">
+                                ${highSchoolSubjects.map(subject => `
+                                    <tr class="hover:bg-gray-50">
+                                        <td class="p-3 font-medium text-gray-700">${subject}</td>
+                                        ${grades.map(grade => `
+                                            <td class="p-2 text-center">
+                                                <input
+                                                    type="number"
+                                                    step="0.1"
+                                                    min="0"
+                                                    max="10"
+                                                    id="hs-score-${subject}-${grade}"
+                                                    class="w-16 sm:w-20 p-2 border border-gray-300 rounded text-center focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                                                    placeholder="Điểm"
+                                                    value="${currentScores[subject]?.[grade] !== undefined ? currentScores[subject][grade] : ''}"
+                                                    oninput="updateScore('high-school', '${subject}', ${grade}, this.value)"
+                                                >
+                                            </td>
+                                        `).join('')}
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="flex justify-center mt-8 space-x-4">
+                         <button onclick="renderHighSchoolIntro()" class="bg-gray-200 text-gray-700 py-2 px-6 rounded-lg hover:bg-gray-300 transition duration-300">
+                             <i class="fas fa-arrow-left mr-2"></i> Quay lại
+                         </button>
+                        <button onclick="submitScores('high-school')" class="bg-green-600 text-white py-2 px-6 rounded-lg hover:bg-green-700 transition duration-300">
+                            <i class="fas fa-calculator mr-2"></i> Tính toán & Xem kết quả
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderHighSchoolResults() {
+            const container = document.getElementById('high-school-test-container');
+             if (!state.results || !state.results.blockScores) {
+                 container.innerHTML = `<div class="p-6 text-center text-red-600">Chưa có dữ liệu kết quả. Vui lòng nhập điểm và tính toán.</div>
+                 <div class="p-6 text-center">
+                      <button onclick="renderHighSchoolForm()" class="bg-green-600 text-white py-2 px-6 rounded-lg hover:bg-green-700">Nhập điểm ngay</button>
+                      <button onclick="backToTests()" class="ml-3 bg-gray-200 text-gray-700 py-2 px-6 rounded-lg hover:bg-gray-300">Quay lại</button>
+                 </div>
+                 `;
+                 return;
+             }
+
+            const sortedBlocks = Object.entries(state.results.blockScores).sort(([, a], [, b]) => b - a);
+            const labels = sortedBlocks.map(([blockName]) => blockName.split(' (')[0]); // Get cleaner labels
+            const data = sortedBlocks.map(([, score]) => score.toFixed(1)); // Format score
+
+            const suggestions = state.results.suggestions || [];
+
+             container.innerHTML = `
+                 <div id="highschool-result-content">
+                    <div id="highschool-result-export">
+                         <div class="bg-green-600 text-white px-6 py-4">
+                             <h2 class="text-xl font-bold text-center">Kết quả Phân tích Hướng nghiệp THPT</h2>
+                         </div>
+                         <div class="p-6 md:p-8">
+                             <h3 class="text-2xl font-bold text-gray-800 mb-6 text-center">Điểm trung bình ước tính theo khối thi</h3>
+                             
+                             <div class="mb-8 flex justify-center" style="width: 100%;">
+                               <div style="width: 530px; ">
+                                 <canvas id="high-school-chart" style="width: 100% !important; height: 350px !important; display: block;"></canvas>
+                               </div>
+                             </div>
+                             <h3 class="text-xl font-semibold text-gray-800 mb-4 text-center">Khối thi và Ngành nghề gợi ý</h3>
+                             <div class="mb-8 space-y-4 max-w-3xl mx-auto">
+                                 ${suggestions.length > 0 ? suggestions.map(sugg => `
+                                     <div class="result-card bg-green-50 border-l-4 border-green-500 p-4 rounded-lg shadow">
+                                         <h4 class="font-bold text-green-800 text-lg mb-2">${sugg.block} (Điểm TB: ${sugg.score.toFixed(1)})</h4>
+                                         <p class="text-gray-700 text-sm mb-2">Các môn chính: ${highSchoolBlocks[sugg.block] ? highSchoolBlocks[sugg.block].join(', ') : 'N/A'}</p>
+                                         <p class="text-gray-700 text-sm font-semibold mb-1">Nhóm ngành phù hợp:</p>
+                                         <ul class="list-disc list-inside text-sm text-gray-600 space-y-1">
+                                             ${sugg.careers.map(c => `<li>${c}</li>`).join('')}
+                                         </ul>
+                                     </div>
+                                 `).join('') : '<p class="text-center text-gray-500">Không có đủ dữ liệu điểm để đưa ra gợi ý chi tiết.</p>'}
+                             </div>
+
+                            <div class="text-center mt-8 mb-6">
+                                <div id="hs-qrcode" class="qr-code-container"></div>
+                            </div>
+                        </div>
+                    </div>
+                     <div class="text-center space-x-3">
+                         <button onclick="renderHighSchoolForm()" class="bg-gray-200 text-gray-700 py-2 px-6 rounded-lg hover:bg-gray-300 transition duration-300">
+                             <i class="fas fa-edit mr-2"></i> Sửa điểm
+                         </button>
+                         <button onclick="exportToPDF('high-school')" class="bg-red-600 text-white py-2 px-6 rounded-lg hover:bg-red-700 transition duration-300">
+                            <i class="fas fa-file-pdf mr-2"></i> Download PDF
+                        </button>
+                         <button onclick="backToTests()" class="bg-gray-200 text-gray-700 py-2 px-6 rounded-lg hover:bg-gray-300 transition duration-300">
+                             <i class="fas fa-list mr-2"></i> Bài test khác
+                         </button>
+                     </div>
+                 </div>
+             `;
+
+             // Render Chart
+             const ctx = document.getElementById('high-school-chart').getContext('2d');
+             if (state.chartInstances.highSchool) state.chartInstances.highSchool.destroy();
+             state.chartInstances.highSchool = new Chart(ctx, {
+                 type: 'bar',
+                 data: {
+                     labels: labels,
+                     datasets: [{
+                         label: 'Điểm TB Khối',
+                         data: data,
+                         backgroundColor: 'rgba(22, 163, 74, 0.6)', // green-600 with opacity
+                         borderColor: 'rgba(22, 163, 74, 1)', // green-600
+                         borderWidth: 1
+                     }]
+                 },
+                 options: {
+                     responsive: true,
+                     maintainAspectRatio: false, // Important for fixed height container
+                     indexAxis: 'y', // Horizontal bars for better readability
+                     scales: {
+                         x: {
+                             beginAtZero: true,
+                             max: 10, // Scale from 0 to 10
+                             title: { display: true, text: 'Điểm Trung Bình Ước Tính' }
+                         },
+                         y: {
+                              ticks: { autoSkip: false } // Ensure all labels are shown
+                         }
+                     },
+                     plugins: {
+                         legend: { display: false },
+                         tooltip: {
+                             callbacks: {
+                                 label: function(context) {
+                                     return `Điểm TB: ${context.raw}`;
+                                 }
+                             }
+                         }
+                     }
+                 }
+             });
+
+             // Generate QR Code
+             generateQRCode('hs-qrcode', 'https://diemthi.tuyensinh247.com/nganh-dao-tao.html');
+        }
+
+        // --- Middle School Test Rendering ---
+         function renderMiddleSchoolIntro() {
+             const container = document.getElementById('middle-school-test-container');
+             container.innerHTML = `
+                 <div class="bg-purple-600 text-white px-6 py-4">
+                     <h2 class="text-xl font-bold text-center">Trắc nghiệm Hướng nghiệp THCS</h2>
+                 </div>
+                 <div class="p-6 md:p-8 text-center">
+                      <i class="fas fa-lightbulb text-purple-500 text-6xl mb-6"></i>
+                     <h3 class="text-2xl font-bold text-gray-800 mb-4">Khám phá thế mạnh học tập</h3>
+                     <p class="text-gray-600 mb-8 max-w-lg mx-auto">Nhập điểm trung bình các môn học chính từ lớp 6 đến lớp 9 (nếu có) để hệ thống phân tích các lĩnh vực bạn có năng khiếu và gợi ý định hướng.</p>
+                     <button onclick="renderMiddleSchoolForm()" class="bg-purple-600 text-white py-3 px-8 rounded-lg hover:bg-purple-700 transition duration-300 transform hover:scale-105 text-lg">
+                         Bắt đầu nhập điểm <i class="fas fa-edit ml-2"></i>
+                     </button>
+                      ${state.results && state.currentTest === 'middle-school' ? `
+                        <button onclick="renderMiddleSchoolResults()" class="mt-4 bg-gray-500 text-white py-2 px-6 rounded-lg hover:bg-gray-600 transition duration-300">
+                            <i class="fas fa-eye mr-2"></i> Xem lại kết quả trước
+                        </button>
+                     ` : ''}
+                 </div>
+             `;
+         }
+
+        function renderMiddleSchoolForm() {
+             const container = document.getElementById('middle-school-test-container');
+             const grades = [6, 7, 8, 9];
+
+             // Load existing scores
+             storage.load();
+             const currentScores = state.scores['middle-school'] || {};
+
+
+             container.innerHTML = `
+                 <div class="bg-purple-600 text-white px-6 py-4">
+                     <h2 class="text-xl font-bold">Nhập điểm trung bình môn (Lớp 6-9)</h2>
+                 </div>
+                 <div class="p-6 md:p-8">
+                      <p class="text-sm text-gray-500 mb-6 text-center">Nhập điểm tổng kết trung bình môn cho từng lớp. Nếu chưa có điểm, hãy bỏ trống.</p>
+                     <div class="overflow-x-auto rounded-lg border border-gray-200">
+                         <table class="w-full min-w-[700px]">
+                             <thead class="bg-gray-100">
+                                 <tr class="text-left text-gray-600 uppercase text-sm">
+                                     <th class="p-3 font-semibold">Môn học</th>
+                                     ${grades.map(grade => `<th class="p-3 font-semibold text-center">Lớp ${grade}</th>`).join('')}
+                                 </tr>
+                             </thead>
+                             <tbody class="divide-y divide-gray-200">
+                                 ${middleSchoolSubjects.map(subject => `
+                                     <tr class="hover:bg-gray-50">
+                                         <td class="p-3 font-medium text-gray-700">${subject}</td>
+                                         ${grades.map(grade => `
+                                             <td class="p-2 text-center">
+                                                 <input
+                                                     type="number"
+                                                     step="0.1"
+                                                     min="0"
+                                                     max="10"
+                                                     id="ms-score-${subject}-${grade}"
+                                                     class="w-16 sm:w-20 p-2 border border-gray-300 rounded text-center focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                                     placeholder="Điểm"
+                                                     value="${currentScores[subject]?.[grade] !== undefined ? currentScores[subject][grade] : ''}"
+                                                     oninput="updateScore('middle-school', '${subject}', ${grade}, this.value)"
+                                                 >
+                                             </td>
+                                         `).join('')}
+                                     </tr>
+                                 `).join('')}
+                             </tbody>
+                         </table>
+                     </div>
+
+                     <div class="flex justify-center mt-8 space-x-4">
+                          <button onclick="renderMiddleSchoolIntro()" class="bg-gray-200 text-gray-700 py-2 px-6 rounded-lg hover:bg-gray-300 transition duration-300">
+                              <i class="fas fa-arrow-left mr-2"></i> Quay lại
+                          </button>
+                         <button onclick="submitScores('middle-school')" class="bg-purple-600 text-white py-2 px-6 rounded-lg hover:bg-purple-700 transition duration-300">
+                             <i class="fas fa-chart-pie mr-2"></i> Phân tích & Xem kết quả
+                         </button>
+                     </div>
+                 </div>
+             `;
+         }
+
+         function renderMiddleSchoolResults() {
+             const container = document.getElementById('middle-school-test-container');
+              if (!state.results || !state.results.fieldScores) {
+                 container.innerHTML = `<div class="p-6 text-center text-red-600">Chưa có dữ liệu kết quả. Vui lòng nhập điểm và tính toán.</div>
+                  <div class="p-6 text-center">
+                      <button onclick="renderMiddleSchoolForm()" class="bg-purple-600 text-white py-2 px-6 rounded-lg hover:bg-purple-700">Nhập điểm ngay</button>
+                       <button onclick="backToTests()" class="ml-3 bg-gray-200 text-gray-700 py-2 px-6 rounded-lg hover:bg-gray-300">Quay lại</button>
+                 </div>`;
+                 return;
+             }
+
+             const sortedFields = Object.entries(state.results.fieldScores).sort(([, a], [, b]) => b - a);
+             const labels = sortedFields.map(([fieldName]) => fieldName);
+             const data = sortedFields.map(([, score]) => score.toFixed(1));
+
+             const suggestions = state.results.suggestions || [];
+
+             container.innerHTML = `
+                 <div id="middle-school-result-export">
+
+                 <div class="bg-purple-600 text-white px-6 py-4">
+                     <h2 class="text-xl font-bold text-center">Kết quả Phân tích Hướng nghiệp THCS</h2>
+                 </div>
+                     <div class="p-6 md:p-8">
+                         <h3 class="text-2xl font-bold text-gray-800 mb-6 text-center">Điểm trung bình theo lĩnh vực học tập</h3>
+                          <div class="mb-8 max-w-2xl mx-auto" style="height: 25rem;">
+                             <canvas id="middle-school-chart"></canvas>
+                         </div>
+
+                         <h3 class="text-xl font-semibold text-gray-800 mb-4 text-center">Lĩnh vực nổi bật và Định hướng gợi ý</h3>
+                         <div class="mb-8 space-y-4 max-w-3xl mx-auto">
+                              ${suggestions.length > 0 ? suggestions.map(sugg => `
+                                 <div class="result-card bg-purple-50 border-l-4 border-purple-500 p-4 rounded-lg shadow">
+                                     <h4 class="font-bold text-purple-800 text-lg mb-2">${sugg.field} (Điểm TB: ${sugg.score.toFixed(1)})</h4>
+                                     <p class="text-gray-700 text-sm mb-2">Các môn chính: ${middleSchoolFieldSuggestions[sugg.field] ? middleSchoolFieldSuggestions[sugg.field].join(', ') : 'N/A'}</p>
+                                     <p class="text-gray-700 text-sm font-semibold mb-1">Định hướng THPT:</p>
+                                     <p class="text-sm text-gray-600 mb-2">${sugg.highSchoolFocus}</p>
+                                      <p class="text-gray-700 text-sm font-semibold mb-1">Nhóm ngành nghề tương lai:</p>
+                                      <ul class="list-disc list-inside text-sm text-gray-600 space-y-1">
+                                         ${sugg.careers.map(c => `<li>${c}</li>`).join('')}
+                                     </ul>
+                                 </div>
+                             `).join('') : '<p class="text-center text-gray-500">Không có đủ dữ liệu điểm để đưa ra gợi ý chi tiết.</p>'}
+                         </div>
+
+                         <div class="text-center mt-8 mb-6">
+                              <div id="ms-qrcode" class="qr-code-container"></div>
+                          </div>
+                     </div>
+                 </div>
+                 <div class="text-center space-x-3">
+                     <button onclick="renderMiddleSchoolForm()" class="bg-gray-200 text-gray-700 py-2 px-6 rounded-lg hover:bg-gray-300 transition duration-300">
+                         <i class="fas fa-edit mr-2"></i> Sửa điểm
+                     </button>
+                     <button onclick="exportToPDF('middle-school')" class="bg-red-600 text-white py-2 px-6 rounded-lg hover:bg-red-700 transition duration-300">
+                        <i class="fas fa-file-pdf mr-2"></i> Download PDF
+                    </button>
+                     <button onclick="backToTests()" class="bg-gray-200 text-gray-700 py-2 px-6 rounded-lg hover:bg-gray-300 transition duration-300">
+                         <i class="fas fa-list mr-2"></i> Bài test khác
+                     </button>
+                 </div>
+             `;
+
+              // Render Chart
+             const ctx = document.getElementById('middle-school-chart').getContext('2d');
+             if (state.chartInstances.middleSchool) state.chartInstances.middleSchool.destroy();
+             state.chartInstances.middleSchool = new Chart(ctx, {
+                 type: 'doughnut', // Or 'pie'
+                 data: {
+                     labels: labels,
+                     datasets: [{
+                         label: 'Điểm TB Lĩnh vực',
+                         data: data,
+                         backgroundColor: [ // Use distinct colors
+                             'rgba(147, 51, 234, 0.7)', // purple-600
+                             'rgba(59, 130, 246, 0.7)', // blue-500
+                             'rgba(249, 115, 22, 0.7)', // orange-500
+                             'rgba(16, 185, 129, 0.7)', // emerald-500
+                             'rgba(239, 68, 68, 0.7)', // red-500
+                         ],
+                          borderColor: '#ffffff', // White border between segments
+                         borderWidth: 2
+                     }]
+                 },
+                 options: {
+                     responsive: true,
+                     maintainAspectRatio: false,
+                     plugins: {
+                         legend: {
+                             position: 'top', // Or 'bottom', 'left', 'right'
+                         },
+                         tooltip: {
+                             callbacks: {
+                                 label: function(context) {
+                                     let label = context.label || '';
+                                     if (label) {
+                                         label += ': ';
+                                     }
+                                     label += context.raw + ' điểm';
+                                     return label;
+                                 }
+                             }
+                         }
+                     }
+                 }
+             });
+
+             // Generate QR Code
+              generateQRCode('ms-qrcode', 'https://diemthi.tuyensinh247.com/nganh-dao-tao.html');
+         }
+
+
+        // --- Event Handlers & Logic ---
+
+        // Holland Test Logic
+        function saveAnswer(testType, index, value) {
+             if (testType === 'holland') {
+                 state.answers[index] = value;
+                 storage.save();
+                 // Re-render the current question to show selection and enable next button
+                 renderHollandQuestionnaire();
+                 // Automatically move to next if desired (optional)
+                 // setTimeout(() => nextQuestion('holland'), 200);
+             }
+        }
+
+        function nextQuestion(testType) {
+            if (testType === 'holland') {
+                if (state.answers[state.currentQuestionIndex] === undefined) return; // Don't proceed if no answer selected
+
+                if (state.currentQuestionIndex < hollandQuestions.length - 1) {
+                    state.currentQuestionIndex++;
+                    storage.save();
+                    renderHollandQuestionnaire();
+                } else {
+                    calculateHollandResults();
+                    storage.save();
+                    renderHollandResults();
+                }
+            }
+        }
+
+        function prevQuestion(testType) {
+             if (testType === 'holland') {
+                if (state.currentQuestionIndex > 0) {
+                    state.currentQuestionIndex--;
+                    storage.save();
+                    renderHollandQuestionnaire();
+                }
+            }
+        }
+
+        function calculateHollandResults() {
+            const scores = { R: 0, I: 0, A: 0, S: 0, E: 0, C: 0 };
+            hollandQuestions.forEach((question, index) => {
+                if (state.answers[index]) {
+                    scores[question.type] += state.answers[index];
+                }
+            });
+            state.results = { scores }; // Store results in the state
+            // console.log("Holland results calculated:", state.results);
+        }
+
+
+        // High School & Middle School Score Logic
+        function updateScore(testType, subject, grade, value) {
+             const parsedValue = value === '' ? undefined : parseFloat(value); // Treat empty string as undefined
+             if (parsedValue !== undefined && (isNaN(parsedValue) || parsedValue < 0 || parsedValue > 10)) {
+                // Optional: Add validation feedback
+                 console.warn(`Invalid score entered for ${subject} - Lớp ${grade}: ${value}`);
+                 // Maybe reset the input or show an error message
+                 document.getElementById(`${testType === 'high-school' ? 'hs' : 'ms'}-score-${subject}-${grade}`).value = ''; // Clear invalid input
+                 return; // Stop processing invalid input
+             }
+
+             if (!state.scores[testType]) {
+                 state.scores[testType] = {};
+             }
+             if (!state.scores[testType][subject]) {
+                 state.scores[testType][subject] = {};
+             }
+
+             if (parsedValue === undefined) {
+                 delete state.scores[testType][subject][grade]; // Remove score if input is cleared
+                 if (Object.keys(state.scores[testType][subject]).length === 0) {
+                    delete state.scores[testType][subject]; // Remove subject if no scores left
+                 }
+             } else {
+                 state.scores[testType][subject][grade] = parsedValue;
+             }
+             storage.save(); // Save after each update
+             // console.log(`Updated scores for ${testType}:`, state.scores[testType]);
+        }
+
+         function submitScores(testType) {
+             storage.load(); // Ensure latest scores are loaded
+             if (testType === 'high-school') {
+                 calculateHighSchoolResults();
+                 storage.save();
+                 renderHighSchoolResults();
+             } else if (testType === 'middle-school') {
+                 calculateMiddleSchoolResults();
+                 storage.save();
+                 renderMiddleSchoolResults();
+             }
+         }
+
+         function calculateHighSchoolResults() {
+            const currentScores = state.scores['high-school'] || {};
+            const blockScores = {};
+            let validScoresCount = 0;
+
+            // Calculate average score for each subject across grades 10, 11, 12
+            const avgSubjectScores = {};
+            highSchoolSubjects.forEach(subject => {
+                const subjectGrades = currentScores[subject] ? Object.values(currentScores[subject]).filter(s => s !== undefined) : [];
+                if (subjectGrades.length > 0) {
+                    avgSubjectScores[subject] = subjectGrades.reduce((sum, score) => sum + score, 0) / subjectGrades.length;
+                     validScoresCount += subjectGrades.length; // Count how many scores were entered
+                } else {
+                     avgSubjectScores[subject] = 0; // Assign 0 if no scores for the subject
+                }
+            });
+
+            // Calculate average score for each block
+            for (const blockName in highSchoolBlocks) {
+                const subjectsInBlock = highSchoolBlocks[blockName];
+                if (subjectsInBlock.length === 0) { // Skip Năng khiếu blocks for now
+                   blockScores[blockName] = 0;
+                   continue;
+                 }
+
+                let totalScore = 0;
+                let count = 0;
+                subjectsInBlock.forEach(subject => {
+                     if (avgSubjectScores[subject] !== undefined) {
+                         totalScore += avgSubjectScores[subject];
+                         count++;
+                     }
+                 });
+
+                // Only calculate average if all subjects in the block have scores
+                 blockScores[blockName] = count === subjectsInBlock.length ? totalScore / subjectsInBlock.length : 0;
+            }
+
+            // Generate suggestions based on top 2-3 blocks (if enough data)
+             const suggestions = [];
+             if (validScoresCount >= 6) { // Require at least ~2 subjects with 3 years of scores, or more subjects with fewer years
+                const sortedBlocks = Object.entries(blockScores)
+                    .filter(([name, score]) => score > 0 && highSchoolBlocks[name].length > 0) // Filter out blocks with 0 score or năng khiếu
+                    .sort(([, a], [, b]) => b - a);
+
+                 const topBlocks = sortedBlocks.slice(0, 2); // Take top 2 relevant blocks
+
+                 topBlocks.forEach(([block, score]) => {
+                     suggestions.push({
+                         block,
+                         score,
+                         careers: getHighSchoolCareerSuggestions(block) // Get career suggestions based on block
+                     });
+                 });
+             }
+
+            state.results = { blockScores, suggestions }; // Store block scores and suggestions
+            // console.log("High School results calculated:", state.results);
+        }
+
+        function getHighSchoolCareerSuggestions(blockName) {
+             // Simple suggestions based on block name - expand as needed
+             if (blockName.includes('Khối A') || blockName.includes('A1')) {
+                 return ["Kỹ thuật (Cơ khí, Điện, Xây dựng)", "Công nghệ thông tin", "Khoa học cơ bản", "Kinh tế (Quản trị, Tài chính - yêu cầu Toán cao)"];
+             } else if (blockName.includes('Khối B')) {
+                 return ["Y Dược", "Công nghệ Sinh học", "Nông Lâm Ngư nghiệp", "Môi trường", "Hóa học"];
+             } else if (blockName.includes('Khối C')) {
+                 return ["Khoa học Xã hội & Nhân văn (Văn học, Lịch sử, Triết học)", "Luật", "Báo chí & Truyền thông", "Sư phạm Ngữ văn/Sử/Địa", "Du lịch"];
+             } else if (blockName.includes('Khối D')) {
+                 return ["Kinh tế & Quản trị", "Ngoại ngữ", "Sư phạm Ngoại ngữ", "Luật (có yếu tố quốc tế)", "Du lịch", "Quan hệ quốc tế"];
+             } else if (blockName.includes('Tự nhiên')) {
+                 return ["Nghiên cứu Khoa học", "Kỹ thuật & Công nghệ", "Y Dược", "Toán-Tin"];
+              } else if (blockName.includes('Xã hội')) {
+                 return ["Luật & Chính trị", "Báo chí, Truyền thông", "Sư phạm Xã hội", "Văn hóa, Du lịch"];
+              }
+             return ["Xem xét thêm các yếu tố khác"]; // Default
+        }
+
+
+         function calculateMiddleSchoolResults() {
+             const currentScores = state.scores['middle-school'] || {};
+             const fieldScores = {};
+             let validScoresCount = 0;
+
+              // Calculate average score for each subject across grades 6-9
+             const avgSubjectScores = {};
+             middleSchoolSubjects.forEach(subject => {
+                 const subjectGrades = currentScores[subject] ? Object.values(currentScores[subject]).filter(s => s !== undefined) : [];
+                 if (subjectGrades.length > 0) {
+                     avgSubjectScores[subject] = subjectGrades.reduce((sum, score) => sum + score, 0) / subjectGrades.length;
+                     validScoresCount += subjectGrades.length;
+                 } else {
+                    avgSubjectScores[subject] = 0;
+                 }
+             });
+
+              // Calculate average score for each field
+              for (const fieldName in middleSchoolFieldSuggestions) {
+                 const subjectsInField = middleSchoolFieldSuggestions[fieldName];
+                 let totalScore = 0;
+                 let count = 0;
+                 subjectsInField.forEach(subject => {
+                     if (avgSubjectScores[subject] !== undefined && avgSubjectScores[subject] > 0) { // Only count if score > 0
+                         totalScore += avgSubjectScores[subject];
+                         count++;
+                     }
+                 });
+                 fieldScores[fieldName] = count > 0 ? totalScore / count : 0;
+              }
+
+             // Generate suggestions
+             const suggestions = [];
+              if (validScoresCount >= 5) { // Require some minimal score input
+                 const sortedFields = Object.entries(fieldScores)
+                     .filter(([, score]) => score > 0)
+                     .sort(([, a], [, b]) => b - a);
+
+                 const topFields = sortedFields.slice(0, 2); // Get top 2 fields
+
+                 topFields.forEach(([field, score]) => {
+                     const sugg = getMiddleSchoolSuggestions(field);
+                      suggestions.push({
+                         field,
+                         score,
+                         ...sugg // Spread the suggestions (highSchoolFocus, careers)
+                      });
+                 });
+             }
+
+             state.results = { fieldScores, suggestions };
+             // console.log("Middle School results calculated:", state.results);
+         }
+
+         function getMiddleSchoolSuggestions(fieldName) {
+             let suggestion = {
+                 highSchoolFocus: "Xem xét thêm sở thích cá nhân.",
+                 careers: ["Nhiều lựa chọn đang chờ khám phá."]
+             };
+             if (fieldName.includes('Tự nhiên')) {
+                 suggestion.highSchoolFocus = "Phù hợp với ban Khoa học Tự nhiên (Toán, Lý, Hóa, Sinh) ở THPT. Cân nhắc các lớp chuyên Toán, Lý, Hóa, Sinh.";
+                 suggestion.careers = ["Kỹ thuật", "Công nghệ thông tin", "Khoa học cơ bản", "Y Dược", "Nghiên cứu khoa học"];
+             } else if (fieldName.includes('Xã hội')) {
+                 suggestion.highSchoolFocus = "Phù hợp với ban Khoa học Xã hội (Văn, Sử, Địa, GDCD, Ngoại ngữ) ở THPT. Cân nhắc các lớp chuyên Văn, Sử, Địa, Anh.";
+                 suggestion.careers = ["Luật", "Kinh tế", "Báo chí", "Truyền thông", "Giáo dục", "Du lịch", "Tâm lý học"];
+             } else if (fieldName.includes('Ngoại ngữ')) {
+                 suggestion.highSchoolFocus = "Thế mạnh nổi trội về ngoại ngữ. Có thể theo cả ban Tự nhiên hoặc Xã hội có tăng cường ngoại ngữ. Cân nhắc lớp chuyên Anh/Ngoại ngữ khác.";
+                 suggestion.careers = ["Biên/Phiên dịch", "Quan hệ quốc tế", "Du lịch", "Kinh doanh quốc tế", "Marketing", "Giáo viên ngoại ngữ"];
+             } else if (fieldName.includes('Công nghệ')) {
+                 suggestion.highSchoolFocus = "Có năng khiếu về kỹ thuật, công nghệ. Phù hợp với ban Tự nhiên hoặc các trường/lớp THPT có định hướng nghề nghiệp kỹ thuật.";
+                 suggestion.careers = ["Công nghệ thông tin (Lập trình, Mạng)", "Kỹ thuật Điện/Điện tử", "Cơ khí", "Tự động hóa", "Thiết kế"];
+             }
+             return suggestion;
+         }
+
+        // --- QR Code Generation ---
+        function generateQRCode(elementId, text) {
+            const qrElement = document.getElementById(elementId);
+            if (!qrElement) return;
+            qrElement.innerHTML = ''; // Clear previous QR code
+            try {
+                 new QRCode(qrElement, {
+                     text: text,
+                     width: 128,
+                     height: 128,
+                     colorDark : "#000000",
+                     colorLight : "#ffffff",
+                     correctLevel : QRCode.CorrectLevel.H // High correction level
+                 });
+            } catch (e) {
+                 console.error("QR Code generation failed:", e);
+                 qrElement.innerHTML = '<p class="text-xs text-red-500">Lỗi tạo mã QR</p>';
+            }
+        }
+
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+             storage.load(); // Load saved data on page load
+
+             // Check if URL contains results to display directly (for shared links)
+              const urlParams = new URLSearchParams(window.location.search);
+              const testParam = urlParams.get('test');
+              const resParam = urlParams.get('res');
+
+              if (testParam && resParam) {
+                  try {
+                      state.results = JSON.parse(decodeURIComponent(resParam));
+                      state.currentTest = testParam; // Set current test type from URL
+
+                      // Hide default sections and show the appropriate result screen
+                      document.getElementById('hero').style.display = 'none';
+                      document.getElementById('tests').classList.add('hidden');
+                      document.getElementById('features').style.display = 'none';
+                      document.getElementById('testimonials').style.display = 'none';
+                      document.querySelector('header').classList.remove('sticky'); // Unstick header maybe
+
+                       const screenId = `${testParam}-test-screen`;
+                       const resultScreen = document.getElementById(screenId);
+                       if (resultScreen) {
+                           resultScreen.classList.remove('hidden');
+                           if (testParam === 'holland') renderHollandResults();
+                           else if (testParam === 'high-school') renderHighSchoolResults();
+                           else if (testParam === 'middle-school') renderMiddleSchoolResults();
+
+                            // Add a button to go back to the main site
+                            const containerId = `${testParam}-test-container`;
+                            const container = document.getElementById(containerId);
+                            if(container){
+                                const backButton = document.createElement('div');
+                                backButton.classList.add('text-center', 'p-6');
+                                backButton.innerHTML = `
+                                    <a href="${window.location.pathname}" class="bg-indigo-600 text-white py-2 px-6 rounded-lg hover:bg-indigo-700 transition duration-300">
+                                        <i class="fas fa-home mr-2"></i> Quay lại trang chủ
+                                    </a>`;
+                                container.appendChild(backButton);
+                            }
+
+                            window.scrollTo({ top: resultScreen.offsetTop - 80, behavior: 'smooth' }); // Scroll to results, adjust offset for header
+                       } else {
+                            // If screen ID invalid, show default view
+                             document.getElementById('hero').style.display = '';
+                             document.getElementById('tests').classList.remove('hidden');
+                             document.getElementById('features').style.display = '';
+                             document.getElementById('testimonials').style.display = '';
+                             document.querySelector('header').classList.add('sticky');
+                             switchTab('holland'); // Default tab
+                       }
+
+                  } catch (e) {
+                      console.error("Failed to parse results from URL:", e);
+                      // If parsing fails, load default view
+                      switchTab('holland');
+                  }
+              } else {
+                 // Default view if no params
+                 switchTab('holland'); // Activate Holland tab by default
+              }
+
+            // Intercept top nav anchor clicks for smooth scroll
+            document.querySelectorAll('nav a[href^="#"]').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    const targetId = this.getAttribute('href').slice(1);
+                    const target = document.getElementById(targetId);
+                    if (target) {
+                        e.preventDefault();
+                        const rect = target.getBoundingClientRect();
+                        const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+                        const offset = rect.top + scrollTop - (window.innerHeight / 2) + (rect.height / 2);
+                        smoothScrollTo(offset, 1000);
+                    }
+                });
+            });
+        });
+
+        async function exportToPDF(testType) {
+            try {
+                const contentId = {
+                    'holland': 'holland-result-export',
+                    'high-school': 'highschool-result-export',
+                    'middle-school': 'middle-school-result-export'
+                }[testType];
+
+                if (!contentId) {
+                    throw new Error('Invalid test type for PDF export');
+                }
+
+                const content = document.getElementById(contentId);
+                if (!content) {
+                    throw new Error('Content not found for PDF export');
+                }
+
+                // Clone content and prepare for export
+                const clone = content.cloneNode(true);
+                const originalCanvases = content.querySelectorAll('canvas');
+                const clonedCanvases = clone.querySelectorAll('canvas');
+
+                // Copy canvas content
+                originalCanvases.forEach((origCanvas, idx) => {
+                    const clonedCanvas = clonedCanvases[idx];
+                    if (clonedCanvas) {
+                        const ctx = clonedCanvas.getContext('2d');
+                        ctx.drawImage(origCanvas, 0, 0);
+                    }
+                });
+
+                // Apply export styles
+                Object.assign(clone.style, {
+                    width: '1100px',
+                    maxWidth: 'none',
+                    margin: '0 auto',
+                    background: '#fff',
+                    position: 'fixed',
+                    left: '-9999px',
+                    top: '0',
+                    zIndex: '-1'
+                });
+
+                document.body.appendChild(clone);
+
+                // Generate PDF
+                const canvas = await html2canvas(clone, { scale: 2 });
+                const imgData = canvas.toDataURL('image/png');
+                document.body.removeChild(clone);
+
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF({
+                    orientation: 'portrait',
+                    unit: 'mm',
+                    format: 'a4'
+                });
+
+                const pageWidth = pdf.internal.pageSize.getWidth();
+                const pageHeight = pdf.internal.pageSize.getHeight();
+                const imgProps = pdf.getImageProperties(imgData);
+                
+                let pdfWidth = pageWidth;
+                let pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+
+                if (pdfHeight > pageHeight) {
+                    pdfHeight = pageHeight;
+                    pdfWidth = (imgProps.width * pdfHeight) / imgProps.height;
+                }
+
+                pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+                pdf.save(`Ket_qua_huong_nghiep_${testType}-${new Date().toLocaleDateString('vi-VN')}.pdf`);
+            } catch (error) {
+                console.error('Error exporting PDF:', error);
+                alert('Có lỗi xảy ra khi xuất PDF. Vui lòng thử lại.');
+            }
+        }
+
+        // Optimize chart management
+        const chartManager = {
+            destroy: (type) => {
+                const instance = state.chartInstances[type];
+                if (instance) {
+                    instance.destroy();
+                    state.chartInstances[type] = null;
+                }
+            },
+
+            destroyAll: () => {
+                Object.keys(state.chartInstances).forEach(type => {
+                    chartManager.destroy(type);
+                });
+            }
+        };
+
+        // Optimize score calculation
+        function calculateScores(scores, subjects, grades) {
+            const avgScores = {};
+            let validCount = 0;
+
+            subjects.forEach(subject => {
+                const subjectGrades = scores[subject] ? 
+                    Object.values(scores[subject]).filter(s => s !== undefined) : [];
+                
+                if (subjectGrades.length > 0) {
+                    avgScores[subject] = subjectGrades.reduce((sum, score) => sum + score, 0) / subjectGrades.length;
+                    validCount += subjectGrades.length;
+                } else {
+                    avgScores[subject] = 0;
+                }
+            });
+
+            return { avgScores, validCount };
+        }
+
+        // Optimize result calculation
+        function calculateResults(testType) {
+            try {
+                if (testType === 'holland') {
+                    const scores = { R: 0, I: 0, A: 0, S: 0, E: 0, C: 0 };
+                    hollandQuestions.forEach((question, index) => {
+                        if (state.answers[index]) {
+                            scores[question.type] += state.answers[index];
+                        }
+                    });
+                    state.results = { scores };
+                } else if (testType === 'high-school') {
+                    const currentScores = state.scores['high-school'] || {};
+                    const { avgScores, validCount } = calculateScores(currentScores, highSchoolSubjects, [10, 11, 12]);
+                    
+                    const blockScores = {};
+                    for (const [blockName, subjects] of Object.entries(highSchoolBlocks)) {
+                        if (subjects.length === 0) {
+                            blockScores[blockName] = 0;
+                            continue;
+                        }
+
+                        const blockTotal = subjects.reduce((sum, subject) => 
+                            sum + (avgScores[subject] || 0), 0);
+                        blockScores[blockName] = subjects.length > 0 ? 
+                            blockTotal / subjects.length : 0;
+                    }
+
+                    const suggestions = validCount >= 6 ? 
+                        Object.entries(blockScores)
+                            .filter(([name, score]) => score > 0 && highSchoolBlocks[name].length > 0)
+                            .sort(([, a], [, b]) => b - a)
+                            .slice(0, 2)
+                            .map(([block, score]) => ({
+                                block,
+                                score,
+                                careers: getHighSchoolCareerSuggestions(block)
+                            })) : [];
+
+                    state.results = { blockScores, suggestions };
+                } else if (testType === 'middle-school') {
+                    const currentScores = state.scores['middle-school'] || {};
+                    const { avgScores, validCount } = calculateScores(currentScores, middleSchoolSubjects, [6, 7, 8, 9]);
+                    
+                    const fieldScores = {};
+                    for (const [fieldName, subjects] of Object.entries(middleSchoolFieldSuggestions)) {
+                        const fieldTotal = subjects.reduce((sum, subject) => 
+                            sum + (avgScores[subject] || 0), 0);
+                        fieldScores[fieldName] = subjects.length > 0 ? 
+                            fieldTotal / subjects.length : 0;
+                    }
+
+                    const suggestions = validCount >= 5 ?
+                        Object.entries(fieldScores)
+                            .filter(([, score]) => score > 0)
+                            .sort(([, a], [, b]) => b - a)
+                            .slice(0, 2)
+                            .map(([field, score]) => ({
+                                field,
+                                score,
+                                ...getMiddleSchoolSuggestions(field)
+                            })) : [];
+
+                    state.results = { fieldScores, suggestions };
+                }
+                storage.save();
+            } catch (error) {
+                console.error('Error calculating results:', error);
+                alert('Có lỗi xảy ra khi tính toán kết quả. Vui lòng thử lại.');
+            }
+        }
+
+        // Add this function to show the main page
+        function goToMainPage() {
+            // Hide all test screens
+            document.querySelectorAll('section[id$="-test-screen"]').forEach(screen => screen.classList.add('hidden'));
+            // Show hero, tests, features, testimonials
+            document.getElementById('hero').style.display = '';
+            document.getElementById('tests').classList.remove('hidden');
+            document.getElementById('features').style.display = '';
+            document.getElementById('testimonials').style.display = '';
+            // Reset current test
+            state.currentTest = null;
+            // Scroll to the #tests section and center it in the viewport
+            setTimeout(() => {
+                const testsSection = document.getElementById('tests');
+                if (testsSection) {
+                    const rect = testsSection.getBoundingClientRect();
+                    const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+                    const offset = rect.top + scrollTop - (window.innerHeight / 2) + (rect.height / 2);
+                    smoothScrollTo(offset, 1000);
+                }
+            }, 50);
+        }
+
+        function scrollToTopAndMainPage() {
+            // Hide all test screens
+            document.querySelectorAll('section[id$="-test-screen"]').forEach(screen => screen.classList.add('hidden'));
+            // Show hero, tests, features, testimonials
+            document.getElementById('hero').style.display = '';
+            document.getElementById('tests').classList.remove('hidden');
+            document.getElementById('features').style.display = '';
+            document.getElementById('testimonials').style.display = '';
+            // Reset current test
+            state.currentTest = null;
+            setTimeout(() => {
+                const testsSection = document.getElementById('tests');
+                if (testsSection) {
+                    smoothScrollTo(0, 1000);
+                }
+            }, 50);
+        }
+    </script>
+
+    <!-- loging page html code -->
+    
+        <nav class="navbar">
+            <span class="hamburger-btn material-symbols-rounded"></span>
+            
+            <ul class="links">
+                <span class="close-btn material-symbols-rounded">
+         
+            <button class="login-btn"></button>
+         </nav>
+
+    <div class="form-popup">
+        <span class="close-btn material-symbols-rounded"></span>   
+    </div> 
+
+
+    <!--chatbot code starts-->
+   
+      <button id="chatbot-toggler">
+      <span class="material-symbols-outlined">👁️‍🗨️</span>
+      <span class="material-symbols-rounded">close</span>
+    </button>
+
+    <div class="chatbot-popup">
+      <!-- Chatbot Header -->
+      <div class="chat-header">
+        <div class="header-info">
+          <svg 
+            class="chatbot-logo"
+            xmlns="http://www.w3.org/2000/svg"
+            width="50"
+            height="50"
+            viewBox="0 0 1024 1024"
+          >
+            <path
+              d="M738.3 287.6H285.7c-59 0-106.8 47.8-106.8 106.8v303.1c0 59 47.8 106.8 106.8 106.8h81.5v111.1c0 .7.8 1.1 1.4.7l166.9-110.6 41.8-.8h117.4l43.6-.4c59 0 106.8-47.8 106.8-106.8V394.5c0-59-47.8-106.9-106.8-106.9zM351.7 448.2c0-29.5 23.9-53.5 53.5-53.5s53.5 23.9 53.5 53.5-23.9 53.5-53.5 53.5-53.5-23.9-53.5-53.5zm157.9 267.1c-67.8 0-123.8-47.5-132.3-109h264.6c-8.6 61.5-64.5 109-132.3 109zm110-213.7c-29.5 0-53.5-23.9-53.5-53.5s23.9-53.5 53.5-53.5 53.5 23.9 53.5 53.5-23.9 53.5-53.5 53.5zM867.2 644.5V453.1h26.5c19.4 0 35.1 15.7 35.1 35.1v121.1c0 19.4-15.7 35.1-35.1 35.1h-26.5zM95.2 609.4V488.2c0-19.4 15.7-35.1 35.1-35.1h26.5v191.3h-26.5c-19.4 0-35.1-15.7-35.1-35.1zM561.5 149.6c0 23.4-15.6 43.3-36.9 49.7v44.9h-30v-44.9c-21.4-6.5-36.9-26.3-36.9-49.7 0-28.6 23.3-51.9 51.9-51.9s51.9 23.3 51.9 51.9z"
+            ></path>
+          </svg>
+
+          <h2 class="logo-text">Chatbot AI</h2>
+        </div>
+        <button id="close-chatbot"
+        class="material-symbols-rounded">keyboard_arrow_down</button>
+      </div>
+
+      <!-- Chatbot Body -->
+      <div class="chat-body">
+        <div class="message bot-message">
+          <svg 
+            class="bot-avatar"
+            xmlns="http://www.w3.org/2000/svg"
+            width="50"
+            height="50"
+            viewBox="0 0 1024 1024"
+          >
+          <path
+              d="M738.3 287.6H285.7c-59 0-106.8 47.8-106.8 106.8v303.1c0 59 47.8 106.8 106.8 106.8h81.5v111.1c0 .7.8 1.1 1.4.7l166.9-110.6 41.8-.8h117.4l43.6-.4c59 0 106.8-47.8 106.8-106.8V394.5c0-59-47.8-106.9-106.8-106.9zM351.7 448.2c0-29.5 23.9-53.5 53.5-53.5s53.5 23.9 53.5 53.5-23.9 53.5-53.5 53.5-53.5-23.9-53.5-53.5zm157.9 267.1c-67.8 0-123.8-47.5-132.3-109h264.6c-8.6 61.5-64.5 109-132.3 109zm110-213.7c-29.5 0-53.5-23.9-53.5-53.5s23.9-53.5 53.5-53.5 53.5 23.9 53.5 53.5-23.9 53.5-53.5 53.5zM867.2 644.5V453.1h26.5c19.4 0 35.1 15.7 35.1 35.1v121.1c0 19.4-15.7 35.1-35.1 35.1h-26.5zM95.2 609.4V488.2c0-19.4 15.7-35.1 35.1-35.1h26.5v191.3h-26.5c-19.4 0-35.1-15.7-35.1-35.1zM561.5 149.6c0 23.4-15.6 43.3-36.9 49.7v44.9h-30v-44.9c-21.4-6.5-36.9-26.3-36.9-49.7 0-28.6 23.3-51.9 51.9-51.9s51.9 23.3 51.9 51.9z"
+            ></path>
+          </svg>
+          <div class="message-text">
+            Xin chào 👋 <br />
+            Tôi có thể giúp gì?
+          </div>
+        </div>
+      </div>
+      
+
+      <!-- Chatbot Footer -->
+      <div class="chat-footer">
+        <form action="#" class="chat-form">
+          <textarea placeholder="Viết thông tin..." class="message-input" required></textarea>
+          <div class="chat-controls">
+              <button type="button" id="emoji-picker" class="material-symbols-rounded">sentiment_satisfied</button>
+            
+            <button type="submit" id="send-message" class="material-symbols-rounded">arrow_upward</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- linking emoji mart script for emoji picker -->
+    <script src="https://cdn.jsdelivr.net/npm/emoji-mart@latest/dist/browser.js"></script>
+
+</body>
+</html>
